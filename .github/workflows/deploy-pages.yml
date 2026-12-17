@@ -24,7 +24,7 @@ jobs:
           node-version: 22
           cache: npm
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - run: npm ci
       # base_path is "/<repo>" on the github.io URL and "" once a custom domain is set in Pages settings.
       - run: npm run build
