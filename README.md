@@ -31,11 +31,10 @@ now and on a custom domain later without code changes.
 | `ProductReview` entity | `src/data/reviews.js` (empty; the section and stars stay hidden until real reviews are added) |
 | `metaCapi` function | Browser Meta Pixel only. Use Wix's Meta integration for server events |
 | `trackWixOrder`, auth pages | Not used by the live site; dropped |
-| Images/videos on media.base44.com | Still linked from there. Re-host before cancelling Base44 |
+| Images/videos on media.base44.com | Copied into `public/media/` |
 
 ## Before pointing pointnemo.store here
 1. Add the new site address to the Wix headless OAuth app's allowed redirect domains, or checkout won't return to `/thank-you`.
-2. Re-host the media.base44.com files (search `media.base44.com` in `src/` and `index.html`).
-3. Set `CONTACT_FORM_ENDPOINT`.
-4. Test a full checkout on the github.io URL.
-5. Only then change DNS, and only then cancel Base44.
+2. Set `CONTACT_FORM_ENDPOINT`.
+3. Test a full checkout on the github.io URL.
+4. Only then change DNS, and only then cancel Base44.

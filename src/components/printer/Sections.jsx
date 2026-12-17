@@ -899,7 +899,7 @@ export function StylesSection() {
         </Reveal>
         <Reveal delay={80}>
           <div className="rotate-1 overflow-hidden rounded-[26px] border-[5px] border-white bg-white shadow-[8px_8px_0_0_#F0B429]">
-            <Image src="https://media.base44.com/images/public/6aef4d3a8178059aef2d61ac/6de74cbf8_printer-styles.jpg" originWidth={1000} originHeight={1000} alt="Six art styles: stick figure, line art, sketch, anime, cartoon and ink-wash painting" fittingType="fill" className="h-full w-full object-cover" loading="lazy" decoding="async" />
+            <Image src={`${import.meta.env.BASE_URL}media/6de74cbf8_printer-styles.jpg`} originWidth={1000} originHeight={1000} alt="Six art styles: stick figure, line art, sketch, anime, cartoon and ink-wash painting" fittingType="fill" className="h-full w-full object-cover" loading="lazy" decoding="async" />
           </div>
         </Reveal>
       </div>
@@ -964,7 +964,7 @@ export function LearningSection() {
           </Reveal>
           <Reveal delay={80}>
             <div className="-rotate-1 overflow-hidden rounded-[26px] border-[5px] border-white shadow-[8px_8px_0_0_#2D8CFF]">
-              <Image src="https://media.base44.com/images/public/6aef4d3a8178059aef2d61ac/c008d3c11_printer-languages.jpg" originWidth={1122} originHeight={800} alt="A girl colouring stickers she printed in another language" fittingType="fill" className="h-full w-full object-cover mx-auto" loading="lazy" decoding="async" />
+              <Image src={`${import.meta.env.BASE_URL}media/c008d3c11_printer-languages.jpg`} originWidth={1122} originHeight={800} alt="A girl colouring stickers she printed in another language" fittingType="fill" className="h-full w-full object-cover mx-auto" loading="lazy" decoding="async" />
             </div>
           </Reveal>
         </div>

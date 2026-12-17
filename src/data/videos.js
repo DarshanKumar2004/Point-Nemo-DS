@@ -4,11 +4,11 @@
  * `ratio` is width/height of the file, so cards keep the video's real shape.
  */
 export const VIDEOS = {
-  ugcMe: { url: "https://media.base44.com/videos/public/6aef4d3a8178059aef2d61ac/39feff5c2_ugc-me-1x1.mp4", ratio: 1, label: "Have you seen this?" },
-  pov: { url: "https://media.base44.com/videos/public/6aef4d3a8178059aef2d61ac/70a3952ca_ugc-pov-9x16.mp4", ratio: 9 / 16, label: "A toy that listens" },
-  lifestyle: { url: "https://media.base44.com/videos/public/6aef4d3a8178059aef2d61ac/c7b7b4d9c_ad-lifestyle-4x5.mp4", ratio: 4 / 5, label: "Christmas morning" },
-  reveal: { url: "https://media.base44.com/videos/public/6aef4d3a8178059aef2d61ac/ab508292a_ad-reveal-4x5.mp4", ratio: 4 / 5, label: "Say it. Print it." },
-  ipad: { url: "https://media.base44.com/videos/public/6aef4d3a8178059aef2d61ac/415f06c1d_ad-ipad-4x5.mp4", ratio: 4 / 5, label: "Not another iPad" },
+  ugcMe: { url: `${import.meta.env.BASE_URL}media/39feff5c2_ugc-me-1x1.mp4`, ratio: 1, label: "Have you seen this?" },
+  pov: { url: `${import.meta.env.BASE_URL}media/70a3952ca_ugc-pov-9x16.mp4`, ratio: 9 / 16, label: "A toy that listens" },
+  lifestyle: { url: `${import.meta.env.BASE_URL}media/c7b7b4d9c_ad-lifestyle-4x5.mp4`, ratio: 4 / 5, label: "Christmas morning" },
+  reveal: { url: `${import.meta.env.BASE_URL}media/ab508292a_ad-reveal-4x5.mp4`, ratio: 4 / 5, label: "Say it. Print it." },
+  ipad: { url: `${import.meta.env.BASE_URL}media/415f06c1d_ad-ipad-4x5.mp4`, ratio: 4 / 5, label: "Not another iPad" },
 };
 
 /** The reel on the landing page, in viewing order. */

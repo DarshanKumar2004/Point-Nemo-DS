@@ -37,7 +37,7 @@ export default function About() {
           <Reveal delay={100}>
             <div className="aspect-[16/11] overflow-hidden rounded-sm border border-line bg-white">
               <Image
-                src="https://media.base44.com/images/public/6ae8f538fecf989a16c53dba/6e7fa17ce_generated_6907ab1f.png"
+                src={`${import.meta.env.BASE_URL}media/about-photo.webp`}
                 alt="A minimal studio workspace with parcels ready to ship"
                 className="h-full w-full object-cover"
               />

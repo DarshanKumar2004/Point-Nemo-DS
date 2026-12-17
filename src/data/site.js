@@ -12,8 +12,8 @@ export const SITE = {
   // pages; while it's empty, nothing shows. Best: a 15-30s phone clip of a child asking
   // for something and the sticker printing.
   video: {
-    url: "https://media.base44.com/videos/public/6aef4d3a8178059aef2d61ac/9a905c1c9_printer-demo-v2.mp4",
-    poster: "https://media.base44.com/images/public/6aef4d3a8178059aef2d61ac/e13f6ac5b_printer-boy-rabbit.webp",
+    url: `${import.meta.env.BASE_URL}media/9a905c1c9_printer-demo-v2.mp4`,
+    poster: `${import.meta.env.BASE_URL}media/e13f6ac5b_printer-boy-rabbit.webp`,
   },
   hero: {
     eyebrow: "The Christmas gift they'll actually play with",

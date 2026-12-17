@@ -1,6 +1,6 @@
 const WIX_MEDIA = "https://static.wixstatic.com/media/abe5f2_";
-// Enhanced lifestyle photos (Nov 2026), hosted in the Base44 media library.
-const B44 = "https://media.base44.com/images/public/6aef4d3a8178059aef2d61ac/";
+// Enhanced lifestyle photos (Nov 2026), served from public/media.
+const B44 = `${import.meta.env.BASE_URL}media/`;
 const PHOTO = {
   boyRabbit: `${B44}e13f6ac5b_printer-boy-rabbit.webp`,
   inTheBox: `${B44}a4a921905_printer-in-the-box.webp`,
