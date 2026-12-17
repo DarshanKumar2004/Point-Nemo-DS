@@ -1,0 +1,415 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Warm cream page */
+    --background: 36 100% 97%;
+    --foreground: 0 0% 11%;
+    --card: 40 60% 98%;
+    --card-foreground: 0 0% 11%;
+    --popover: 40 60% 98%;
+    --popover-foreground: 0 0% 11%;
+    /* Cranberry — the one colour a button is allowed to be */
+    --primary: 354 69% 50%;
+    --primary-foreground: 40 60% 97%;
+    --secondary: 40 32% 93%;
+    --secondary-foreground: 163 62% 14%;
+    --muted: 40 32% 93%;
+    --muted-foreground: 45 5% 35%;
+    --accent: 40 32% 93%;
+    --accent-foreground: 163 62% 14%;
+    --destructive: 355 69% 41%;
+    --destructive-foreground: 40 60% 97%;
+    --border: 41 35% 84%;
+    --input: 41 35% 84%;
+    --ring: 160 57% 17%;
+    --chart-1: 163 62% 20%;
+    --chart-2: 355 69% 41%;
+    --chart-3: 41 53% 54%;
+    --chart-4: 163 62% 14%;
+    --chart-5: 45 5% 35%;
+    --radius: 0.75rem;
+    --font-heading: "Poppins", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Poppins", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sidebar-background: 40 60% 96%;
+    --sidebar-foreground: 163 62% 14%;
+    --sidebar-primary: 355 69% 41%;
+    --sidebar-primary-foreground: 40 60% 97%;
+    --sidebar-accent: 40 32% 93%;
+    --sidebar-accent-foreground: 163 62% 14%;
+    --sidebar-border: 41 35% 84%;
+    --sidebar-ring: 163 62% 14%;
+  }
+
+  .dark {
+    --background: 163 62% 11%;
+    --foreground: 40 60% 96%;
+    --card: 163 45% 15%;
+    --card-foreground: 40 60% 96%;
+    --popover: 163 45% 15%;
+    --popover-foreground: 40 60% 96%;
+    --primary: 355 69% 45%;
+    --primary-foreground: 40 60% 97%;
+    --secondary: 163 40% 20%;
+    --secondary-foreground: 40 60% 96%;
+    --muted: 163 40% 20%;
+    --muted-foreground: 40 20% 75%;
+    --accent: 163 40% 20%;
+    --accent-foreground: 40 60% 96%;
+    --destructive: 355 69% 45%;
+    --destructive-foreground: 40 60% 97%;
+    --border: 163 30% 26%;
+    --input: 163 30% 26%;
+    --ring: 40 60% 96%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-body text-foreground;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: #d62839;
+    color: #fff9f0;
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-[1180px] px-5 sm:px-8;
+  }
+
+  /* Small label above a heading — cranberry, never gold (gold never carries text) */
+  .eyebrow {
+    @apply text-[12px] font-bold uppercase tracking-[0.14em] text-berry;
+  }
+
+  .btn-berry {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-berry px-8 py-4 text-[15px] font-extrabold uppercase tracking-[0.04em] text-white shadow-[0_10px_24px_-10px_rgba(214,40,57,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-berry-dark disabled:pointer-events-none disabled:opacity-45;
+  }
+
+  .btn-dark {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-evergreen px-8 py-4 text-[15px] font-extrabold uppercase tracking-[0.04em] text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-pine disabled:pointer-events-none disabled:opacity-45;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-evergreen/25 bg-white px-7 py-[14px] text-[14px] font-bold uppercase tracking-[0.04em] text-evergreen transition-all duration-200 hover:border-evergreen/60 disabled:pointer-events-none disabled:opacity-45;
+  }
+
+  /* A hairline in gold — dividers and small badges only */
+  .rule-gold {
+    @apply h-px w-full bg-gold/55;
+  }
+
+  .hairline {
+    @apply border-t border-line;
+  }
+}
+
+/* Home range strip — plays once, all cards together, from the bottom-left corner.
+   Every rule only animates `from`, so the cards rest complete without the class. */
+@keyframes strip-grow {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes strip-settle {
+  from {
+    transform: scale(1.25);
+  }
+}
+@keyframes strip-fade {
+  from {
+    opacity: 0;
+  }
+}
+.strip-card.strip-play .strip-media {
+  transform-origin: 0 100%;
+  animation: strip-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.strip-card.strip-play .strip-photo {
+  animation:
+    strip-settle 1.1s cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    strip-fade 0.7s ease 0.15s backwards;
+}
+.strip-card.strip-play .strip-text {
+  animation: strip-fade 0.5s ease 0.4s backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip-card.strip-play .strip-media,
+  .strip-card.strip-play .strip-photo,
+  .strip-card.strip-play .strip-text {
+    animation: none;
+  }
+}
+
+/* Slim ribbon — one continuous strip, right to left */
+@keyframes marquee-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-viewport {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-x 40s linear infinite;
+}
+.marquee-viewport:hover .marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+  .marquee-viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+    overflow-x: auto;
+  }
+}
+/* Product page entrance: content rises into view, reading as a move forward/down into the page. */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(56px); }
+  to { opacity: 1; transform: none; }
+}
+/* fill-mode backwards (not both): a transform left on the wrapper after the animation would make it the
+   containing block for position:fixed children, which pinned the phone buy bar to the page bottom. */
+.page-enter { animation: page-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
+
+/* ---------- Brand motion: soft, playful, never in the way ---------- */
+.hero-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  pointer-events: none;
+  animation: blob-drift 14s ease-in-out infinite alternate;
+}
+@keyframes blob-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(40px, 30px) scale(1.12); }
+}
+.tilt-card { transition: transform 0.25s ease-out; will-change: transform; }
+
+/* The speech bubble pops in each time the prompt changes */
+.prompt-bubble { animation: bubble-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-origin: 0 100%; }
+@keyframes bubble-pop {
+  from { opacity: 0; transform: scale(0.6) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.float-badge { animation: float-y 4.5s ease-in-out infinite; }
+@keyframes float-y {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-8px) rotate(1.5deg); }
+}
+
+/* Photos from the Image component: fill the frame exactly, so the photo and its box are the same size. */
+[data-base44-image] {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+[data-base44-image] > span {
+  display: block !important;
+  width: 100%;
+  height: 100%;
+}
+[data-base44-image] img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scale(1.025);
+  transform-origin: top left;
+}
+
+/* Cards lift on hover */
+.lift { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease; }
+.lift:hover { transform: translateY(-4px); box-shadow: 0 18px 36px -18px rgba(18, 66, 52, 0.35); }
+
+/* A light sweep across the main button on hover */
+.btn-berry { position: relative; overflow: hidden; isolation: isolate; }
+.btn-berry::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+}
+.btn-berry:hover::after { transform: translateX(120%); }
+.btn-berry:active { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-blob, .prompt-bubble, .float-badge { animation: none; }
+  .tilt-card, .lift, .btn-berry::after { transition: none; }
+}
+
+/* ================= Playful + festive layer ================= */
+
+/* Chunky "sticker" card: white, rounded, with a coloured offset shadow */
+.sticker-card {
+  position: relative;
+  border-radius: 1.5rem;
+  background: #fff;
+  border: 2px solid rgba(34, 30, 28, 0.9);
+  box-shadow: 5px 5px 0 0 var(--pop, #f0b429);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+.sticker-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 0 var(--pop, #f0b429); }
+
+/* White button for red / green bands */
+.btn-snow {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  border-radius: 9999px; background: #fff; color: #d62839;
+  padding: 1rem 2rem; font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.btn-snow:hover { transform: translateY(-2px); background: #fff4c7; }
+
+/* Main CTA gets a chunky playful edge */
+.btn-berry { box-shadow: 0 4px 0 0 #8f1622, 0 14px 26px -12px rgba(214, 40, 57, 0.7); }
+.btn-berry:hover { box-shadow: 0 6px 0 0 #8f1622, 0 18px 28px -12px rgba(214, 40, 57, 0.7); }
+
+/* Candy-cane stripes */
+.candy-stripe {
+  background-color: #d62839;
+  background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.13) 0 12px, transparent 12px 24px);
+  background-size: 34px 34px;
+  animation: candy-slide 1.6s linear infinite;
+}
+@keyframes candy-slide { to { background-position: 34px 0; } }
+.candy-edge {
+  height: 6px;
+  background-image: repeating-linear-gradient(-45deg, #d62839 0 10px, #fff 10px 20px);
+}
+
+/* Hand-drawn underline under a highlighted word */
+.scribble { position: relative; display: inline-block; z-index: 0; }
+.scribble::after {
+  content: ""; position: absolute; left: -4%; right: -4%; bottom: 0.02em; height: 0.34em; z-index: -1;
+  background: #ffd84d; border-radius: 999px; transform: rotate(-1.5deg);
+}
+
+/* Snow */
+.snowflake {
+  position: absolute; top: -12px; border-radius: 9999px; background: #fff;
+  animation-name: snow-fall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+@keyframes snow-fall {
+  from { transform: translate3d(0, -10px, 0); }
+  to { transform: translate3d(var(--drift, 0), 110vh, 0); }
+}
+
+/* Twinkling bulbs */
+.bulb {
+  display: block; width: 7px; height: 10px; border-radius: 50% 50% 45% 45%;
+  box-shadow: 0 0 8px 2px currentColor;
+  animation: twinkle 1.8s ease-in-out infinite alternate;
+}
+@keyframes twinkle { from { opacity: 1; } to { opacity: 0.35; box-shadow: 0 0 2px 0 currentColor; } }
+
+/* Floating sticker confetti */
+.confetti-float { animation: confetti-bob 6s ease-in-out infinite; transform: rotate(var(--rot, 0deg)); }
+@keyframes confetti-bob {
+  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+  50% { transform: translateY(-12px) rotate(calc(var(--rot, 0deg) + 8deg)); }
+}
+
+/* Tilted label that looks stuck on */
+.tag-tilt { transform: rotate(-2.5deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake, .bulb, .confetti-float, .candy-stripe { animation: none; }
+  .snowflake { display: none; }
+}
+
+/* ================= Christmas: snowy evergreen bands =================
+   During the holiday window the light sections swap to .xmas-band (see band() in Sections.jsx).
+   Two greens alternate so sections still read apart; a wavy edge joins each band to the one above. */
+.xmas-band {
+  --band-bg: #124234;
+  position: relative;
+  background-color: var(--band-bg) !important;
+  background-image: none !important;
+  color: #fff9f0;
+}
+section.xmas-band:nth-of-type(even), div.xmas-band { --band-bg: #0c3027; }
+.xmas-band > :not([aria-hidden]) { position: relative; z-index: 1; }
+.xmas-band:not(.no-wave)::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 100%;
+  height: 26px;
+  margin-bottom: -1px;
+  background: var(--band-bg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60V30c100-26 200-26 300 0s200 26 300 0 200-26 300 0 200 26 300 0v30z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60V30c100-26 200-26 300 0s200 26 300 0 200-26 300 0 200 26 300 0v30z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  pointer-events: none;
+  z-index: 2;
+}
+@media (min-width: 640px) { .xmas-band:not(.no-wave)::before { height: 40px; } }
+
+/* Text on green */
+.xmas-band .text-evergreen, .xmas-band .text-ink { color: #fff9f0; }
+.xmas-band .text-muted-foreground, .xmas-band .text-ink\/75, .xmas-band .text-ink\/70, .xmas-band .text-ink\/60 { color: rgba(255, 249, 240, 0.74); }
+.xmas-band .eyebrow { color: #f0b429; }
+.xmas-band .text-berry { color: #ff8c97; }
+.xmas-band .text-line { color: rgba(255, 249, 240, 0.35); }
+.xmas-band .scribble { color: #f0b429; }
+.xmas-band .scribble::after { background: #d62839; height: 0.16em; bottom: -0.04em; }
+.xmas-band .border-line { border-color: rgba(255, 249, 240, 0.18); }
+.xmas-band .sticker-card { border-color: #0c3027; }
+.xmas-band .bg-gold\/30, .xmas-band .bg-gold\/15 { background-color: #fff4c7 !important; }
+.xmas-band .hero-blob { opacity: 0.35; }
+
+/* Light surfaces inside a green band keep their dark text */
+.xmas-band :is(.sticker-card, .bg-white, .bg-lemon, .bg-mint, .bg-leaf-soft, .bg-sky, .bg-blush, .bg-gold, .bg-gold\/30, .bg-gold\/15, .bg-\[\#ECE8E2\]) :is(.text-evergreen),
+.xmas-band :is(.bg-white, .bg-lemon, .bg-mint, .bg-leaf-soft, .bg-sky, .bg-blush, .bg-gold).text-evergreen { color: #124234; }
+.xmas-band :is(.sticker-card, .bg-white, .bg-lemon, .bg-mint, .bg-leaf-soft, .bg-sky, .bg-blush, .bg-\[\#ECE8E2\]) .text-ink,
+.xmas-band :is(.bg-white, .bg-lemon, .bg-mint, .bg-leaf-soft, .bg-sky, .bg-blush).text-ink { color: #221e1c; }
+.xmas-band :is(.sticker-card, .bg-white, .bg-lemon, .bg-mint, .bg-leaf-soft, .bg-sky, .bg-blush, .bg-gold\/30, .bg-gold\/15, .bg-\[\#ECE8E2\]) .text-muted-foreground { color: hsl(45 5% 35%); }
+.xmas-band :is(.sticker-card, .bg-white, .bg-lemon, .bg-mint, .bg-leaf-soft, .bg-sky, .bg-blush, .bg-\[\#ECE8E2\]) :is(.text-ink\/75, .text-ink\/70, .text-ink\/60) { color: rgba(34, 30, 28, 0.72); }
+.xmas-band :is(.sticker-card, .bg-white, .bg-lemon, .bg-mint, .bg-leaf-soft, .bg-sky, .bg-blush, .bg-\[\#ECE8E2\]) .text-berry,
+.xmas-band .bg-white.text-berry { color: #d62839; }
+.xmas-band :is(.sticker-card, .bg-white) .border-line { border-color: #f0ddd3; }
+.xmas-band .btn-outline { color: #124234 !important; border-color: #fff9f0; }
+.xmas-band .text-ink\/55 { color: rgba(255, 249, 240, 0.7); }
+.xmas-band .text-success { color: #7ee0a6; }
+.xmas-band :is(.sticker-card, .bg-white, .bg-lemon) .text-success { color: #2f6b4f; }
+
+/* Nothing on the page may widen it sideways on phones (no blank strip when swiping). */
+html, body { overflow-x: clip; }
