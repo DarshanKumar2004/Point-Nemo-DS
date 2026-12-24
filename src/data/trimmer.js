@@ -20,8 +20,6 @@ export const TRIMMER = {
     { id: "pink", name: "Pink", swatch: "#C99FAD", variantId: "2ffc41b7-402c-441d-ab04-53a60410c6eb", sku: "SUHACHH00144-A3" },
     { id: "white", name: "White", swatch: "#F1EFF2", variantId: "fdbdc0b7-7dc8-42fa-9e19-9d1037d95636", sku: "SUHACHH00144-A2" },
   ],
-  // Real product photos: { src, alt }. While this is empty the hero shows a cut-out on drawn hair.
-  photos: [],
 };
 
 /**
@@ -58,7 +56,7 @@ export const TIERS = [
     : []),
 ];
 const { kit } = OFFERS;
-export const KIT = PREVIEW || (kit.approved && kit.wixId) ? { ...kit, qty: "kit", price: Number(kit.price), apart: Number(kit.price) } : null;
+export const KIT = kit.approved && kit.wixId ? { ...kit, qty: "kit", price: Number(kit.price), apart: Number(kit.price) } : null;
 export const tierFor = (qty) => TIERS.find((t) => t.qty === qty);
 
 /** The launch line, or null once the last day has passed. */
@@ -74,6 +72,7 @@ export function launchOffer(now = new Date()) {
  * has a Wix product our supplier ships.
  */
 export const ADD_ONS = [
+  // One parcel with the trimmer is not confirmed; the price still covers the clips shipping alone.
   { id: "clips", name: "4 sectioning clips", line: "Keep the rest of your hair out of the way", price: "9.99", wixId: "", variantId: "", photo: "", approved: false },
 ];
 export const addOns = ADD_ONS.filter((a) => PREVIEW || (a.approved && a.wixId));

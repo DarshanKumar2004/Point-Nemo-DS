@@ -5,7 +5,7 @@ import { useCart } from "@/context/CartContext";
 import { warmCheckout } from "@/rest/wix-store-cart";
 import { Close, Lock } from "@/components/Icons";
 import TrimmerArt from "@/art/TrimmerArt";
-import { DELIVERY, KIT, PREVIEW, TRIMMER, money, tierFor } from "@/data/trimmer";
+import { DELIVERY, KIT, TRIMMER, money, tierFor } from "@/data/trimmer";
 
 function cartMoney(m, cart) {
   const value = m?.convertedAmount ?? m?.amount;
@@ -25,8 +25,8 @@ function Line({ item, cart, loading, updateQuantity, removeItem }) {
   const ref = item.source?.catalogReference;
   const mine = ref?.catalogItemId === TRIMMER.wixId;
   const variant = ref?.options?.variantId;
-  const kit = KIT && ref?.catalogItemId === (KIT.wixId || "kit");
-  const colour = TRIMMER.colours.find((c) => variant && [c.variantId, KIT?.variants[c.id], PREVIEW && c.id].includes(variant));
+  const kit = KIT && ref?.catalogItemId === KIT.wixId;
+  const colour = TRIMMER.colours.find((c) => variant && [c.variantId, KIT?.variants[c.id]].includes(variant));
   const qty = item.quantityInfo?.confirmedQuantity ?? 1;
   const stock = item.quantityInfo?.availableQuantity;
   const full = Number.isFinite(stock) && qty >= stock;

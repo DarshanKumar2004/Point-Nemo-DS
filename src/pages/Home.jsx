@@ -4,7 +4,9 @@ import HeroArt from "@/art/HeroArt";
 import GlideDemo from "@/art/GlideDemo";
 import TrimmerArt from "@/art/TrimmerArt";
 import BuyBox, { useBuy, useSelection } from "@/components/BuyBox";
-import { DOES, DOES_NOT, FAQS, SPECS, STEPS, TRIMMER, money } from "@/data/trimmer";
+import inHand from "@/assets/in-hand.webp";
+import chamber from "@/assets/chamber.webp";
+import { COLOURS, DOES, DOES_NOT, FAQS, SPECS, STEPS, TRIMMER, money } from "@/data/trimmer";
 import { trackViewContent } from "@/lib/pixel";
 
 /** Three months of average growth, and what is left of it after each kind of trim. */
@@ -100,11 +102,14 @@ export default function Home() {
       </section>
 
       <section className="band" id="how">
-        <div className="wrap">
-          <div className="head"><h2>A trim in front of your own mirror</h2></div>
-          <ol className="steps">
-            {STEPS.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.body}</p></li>)}
-          </ol>
+        <div className="wrap split">
+          <img className="pic" src={inHand} width="720" height="900" loading="lazy" alt="A hand holding the black trimmer beside long, dark red hair" />
+          <div>
+            <h2>A trim in front of your own mirror</h2>
+            <ol className="steps">
+              {STEPS.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.body}</p></li>)}
+            </ol>
+          </div>
         </div>
       </section>
 
@@ -123,14 +128,13 @@ export default function Home() {
 
       <section className="band">
         <div className="wrap split">
-          <div className="spec-pic">
-            <TrimmerArt colour={colour} title={`The trimmer in ${colour}`} />
-          </div>
+          <img className="pic square" src={chamber} width="900" height="900" loading="lazy" alt="Close view of the clear chamber with fine clippings at the bottom" />
           <div>
             <h2>The details</h2>
             <dl className="specs">
               {SPECS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
             </dl>
+            <p className="fine after-specs">Our scene pictures are made with AI from photos of the real trimmer. The color pictures are the maker's own.</p>
           </div>
         </div>
       </section>
@@ -145,7 +149,10 @@ export default function Home() {
 
       <section className="band blush close" id="buy">
         <div className="wrap close-in">
-          <h2>Keep growing it.</h2>
+          <div>
+            <h2>Keep growing it.</h2>
+            <div className="lineup">{COLOURS.map((c) => <TrimmerArt key={c.id} colour={c.id} title={`The trimmer in ${c.name.toLowerCase()}`} />)}</div>
+          </div>
           <div ref={last}><BuyBox pick={pick} name="close" /></div>
         </div>
       </section>

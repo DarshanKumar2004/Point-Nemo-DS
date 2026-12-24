@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { trackAddToCart } from "@/lib/pixel";
-import { COLOURS, DELIVERY, KIT, PREVIEW, TIERS, TRIMMER, addOns, arrival, launchOffer, money, tierFor } from "@/data/trimmer";
+import { COLOURS, DELIVERY, KIT, OFFERS, PREVIEW, TIERS, TRIMMER, addOns, arrival, launchOffer, money, tierFor } from "@/data/trimmer";
 
 /** What the shopper has picked: one, two, three or the kit, a color for each, and any extras. */
 export function useSelection() {
@@ -37,7 +37,7 @@ export function useBuy({ kit, qty, colours, extras, total }) {
       const counts = new Map();
       colours.slice(0, qty).forEach((id) => counts.set(id, (counts.get(id) || 0) + 1));
       const items = [...counts].map(([id, n]) => (kit
-        ? [KIT.wixId || "kit", KIT.variants[id] || (PREVIEW ? id : ""), n]
+        ? [KIT.wixId, KIT.variants[id], n]
         : [TRIMMER.wixId, COLOURS.find((c) => c.id === id)?.variantId, n]));
       extras.forEach((a) => items.push([a.wixId || a.id, a.variantId, 1]));
       for (const [product, variant, n] of items) {
@@ -83,12 +83,12 @@ function AddOns({ kit, extras, toggleExtra }) {
   ));
 }
 
-function Tier({ t, choice, setChoice, name, title, note, children }) {
+function Tier({ t, choice, setChoice, name, title, note }) {
   const save = t.apart - t.price;
   return (
     <label className={t.qty === choice ? "on" : ""}>
       <input type="radio" name={name} checked={t.qty === choice} onChange={() => setChoice(t.qty)} />
-      <span><strong>{title}</strong><small>{note}</small>{children}</span>
+      <span><strong>{title}</strong><small>{note}</small></span>
       <span className="tier-price">
         <strong>{money(t.price)}</strong>
         {save > 0 && <small><s><span className="sr">Bought one at a time: </span>{money(t.apart)}</s> <em>Save {money(save)}</em></small>}
@@ -108,7 +108,10 @@ function Tiers({ choice, setChoice, name }) {
     <fieldset className="tiers">
       <legend className="sr">How many?</legend>
       {TIERS.map((t) => <Tier key={t.qty} {...{ t, ...shared }} title={`${t.qty} trimmer${t.qty > 1 ? "s" : ""}`} note={note(t)} />)}
-      {KIT && <Tier t={KIT} {...shared} title="The kit" note={KIT.contents}><Unconfirmed /></Tier>}
+      {KIT && <Tier t={KIT} {...shared} title="The kit" note={KIT.contents} />}
+      {PREVIEW && !KIT && (
+        <div className="soon"><span><strong>The kit</strong><small>{OFFERS.kit.contents}</small><span className="tag">Placeholder until shipping is confirmed</span></span></div>
+      )}
     </fieldset>
   );
 }

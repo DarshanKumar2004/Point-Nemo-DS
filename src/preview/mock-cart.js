@@ -1,7 +1,7 @@
 // Stand-in for the Wix cart, used only by the preview build (see vite.config.js). It answers in the
 // same shape as src/rest/wix-store-cart.js and applies the proposed bundle prices, so the drawer
 // shows what Wix would charge once the matching discount rules exist. It never contacts Wix.
-import { ADD_ONS, KIT, OFFERS, TRIMMER } from "@/data/trimmer";
+import { ADD_ONS, OFFERS, TRIMMER } from "@/data/trimmer";
 
 let lines = [];
 const usd = (n) => ({ amount: n.toFixed(2), convertedAmount: n.toFixed(2) });
@@ -45,7 +45,7 @@ export async function estimateCurrentCart() {
 }
 export async function addToCart(product, variant, qty = 1) {
   await wait();
-  const other = product === "kit" ? KIT : ADD_ONS.find((a) => a.id === product);
+  const other = ADD_ONS.find((a) => a.id === product);
   const id = `${other ? "x" : "t"}-${product}-${variant || ""}`;
   const had = lines.find((l) => l.id === id);
   if (had) had.qty += qty;

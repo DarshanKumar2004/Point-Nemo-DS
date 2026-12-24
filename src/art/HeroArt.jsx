@@ -2,15 +2,14 @@ import { useEffect, useRef } from "react";
 import TrimmerArt from "@/art/TrimmerArt";
 import { curve, drawLock, prepare } from "@/art/hair";
 import { TRIMMER } from "@/data/trimmer";
+import hero from "@/assets/hero.webp";
 
-/** The hero picture: one heavy lock of black-cherry hair with the trimmer resting on it. */
-export default function HeroArt({ colour }) {
+/** The other colors: the real trimmer, cut out, on a drawn lock of black-cherry hair. */
+function DrawnHero({ colour }) {
   const box = useRef(null);
   const canvas = useRef(null);
-  const photo = TRIMMER.photos[0];
 
   useEffect(() => {
-    if (photo) return undefined;
     let last = "";
     const draw = () => {
       const { width: w, height: h } = box.current.getBoundingClientRect();
@@ -34,19 +33,22 @@ export default function HeroArt({ colour }) {
     const ro = new ResizeObserver(draw);
     ro.observe(box.current);
     return () => ro.disconnect();
-  }, [photo]);
+  }, []);
 
-  if (photo) {
-    return (
-      <div className="hero-art">
-        <img src={photo.src} alt={photo.alt} className="hero-photo" />
-      </div>
-    );
-  }
   return (
     <div className="hero-art" ref={box}>
       <canvas ref={canvas} aria-hidden="true" />
       <TrimmerArt colour={colour} className="hero-tool" title={`The ${colour} ${TRIMMER.name.toLowerCase()} on a drawn lock of dark red hair`} />
+    </div>
+  );
+}
+
+/** The hero picture. Black has a finished scene; picking another color shows that color. */
+export default function HeroArt({ colour }) {
+  if (colour !== "black") return <DrawnHero colour={colour} />;
+  return (
+    <div className="hero-art">
+      <img src={hero} alt={`The black ${TRIMMER.name.toLowerCase()} lying across a lock of dark red hair`} width="720" height="900" className="hero-photo" fetchPriority="high" />
     </div>
   );
 }

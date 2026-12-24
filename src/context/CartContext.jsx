@@ -87,7 +87,9 @@ export function CartProvider({ children }) {
     try {
       return await fn();
     } catch (e) {
-      setError(e?.message || "Something went wrong. Please try again.");
+      // Our own refusals are written for shoppers; Wix's raw answers are not.
+      const raw = !e?.message || /^Wix API error|[{}]/.test(e.message);
+      setError(raw ? "That didn't go through, and nothing was charged. Try again in a moment." : e.message);
       setIsOpen(true); // Surface refusals even when adding from a card or PDP with the drawer closed.
       if (reread) await refreshCart().catch(() => {});
       return null;
@@ -117,22 +119,22 @@ export function CartProvider({ children }) {
       const value = Number(summary?.priceSummary?.subtotal?.amount ?? cart?.subtotal?.amount) || undefined;
       trackInitiateCheckout(value);
       rememberCheckout(value, itemCount);
-      try {
-        sessionStorage.setItem(REOPEN_KEY, String(Date.now()));
-      } catch {
-        /* ignore */
-      }
+      const leave = (url) => {
+        try {
+          sessionStorage.setItem(REOPEN_KEY, String(Date.now()));
+        } catch {
+          /* ignore */
+        }
+        window.location.assign(url);
+        return true;
+      };
       // A warmed URL for exactly this cart (< 4 min old) hands over with no further awaiting.
       const warm = takeWarmCheckout(cart);
-      if (warm) {
-        window.location.assign(warm);
-        return true;
-      }
+      if (warm) return leave(warm);
       const url = await apiCheckout();
       // Only the preview's stand-in cart returns no address: it opens its own checkout picture.
       if (!url) return null;
-      window.location.href = url;
-      return true;
+      return leave(url);
     }, { reread: true });
     // Leaving for Wix: keep "Opening secure checkout…" on screen. Reset only if it failed, or if the
     // shopper comes back to this page (back button restores it from the cache).
