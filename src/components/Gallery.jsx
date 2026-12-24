@@ -42,7 +42,7 @@ export default function Gallery({ colour, show }) {
       <div className="g-frame">
         <ul className="g-rail" ref={rail} onScroll={onScroll} tabIndex={0} aria-label="Swipe or use the arrow keys to see more">
           {GALLERY.map((g, i) => (
-            <li key={g.id} className={g.small ? "small" : undefined}>
+            <li key={g.id}>
               {g.kind === "hero" ? <HeroArt colour={colour} />
                 : g.kind === "lineup" ? <Lineup />
                 : <img src={g.src} alt={g.alt} loading={i > 1 ? "lazy" : undefined} draggable="false" />}

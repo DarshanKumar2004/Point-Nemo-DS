@@ -93,7 +93,7 @@ export default function Product() {
             {SPECS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
           <p className="fine after-specs">
-            Our scene pictures and the short film, the woman in them included, are made with AI from photos of the real trimmer. The plain color pictures and the dark close-ups are the maker's own.
+            Our scene pictures and the short film, the woman in them included, are made with AI from photos of the real trimmer. The plain color pictures and the dark close-ups are the maker's own, enlarged and sharpened.
           </p>
         </div>
       </section>
