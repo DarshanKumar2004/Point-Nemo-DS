@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-// Static hosting has no server, so messages go to a form service. Set VITE_CONTACT_FORM_ENDPOINT at
-// build time (GitHub repo > Settings > Variables > CONTACT_FORM_ENDPOINT).
-const ENDPOINT = import.meta.env.VITE_CONTACT_FORM_ENDPOINT || "";
+import { PREVIEW } from "@/data/trimmer";
+import { sendSupportMessage } from "@/rest/wix-support";
+
 const TOPICS = ["Order status", "Refund", "Question before buying", "Something else"];
 
 export default function Contact() {
@@ -20,16 +20,10 @@ export default function Contact() {
     setError("");
     setStatus("sending");
     try {
-      if (!ENDPOINT) throw new Error("This form isn't connected yet, so your message was not sent.");
-      const res = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ ...data, _subject: `Point Nemo support: ${data.subject || "message"}` }),
-      });
-      if (!res.ok) throw new Error("Your message was not sent. Check your connection and try again.");
+      if (!PREVIEW) await sendSupportMessage(data);
       setStatus("sent");
-    } catch (err) {
-      setError(err?.message || "Your message was not sent. Try again.");
+    } catch {
+      setError("Your message was not sent. Check your connection and try again.");
       setStatus("idle");
     }
   };
@@ -42,7 +36,7 @@ export default function Contact() {
       </div></section>
       <section className="band"><div className="wrap narrow">
         {status === "sent" ? (
-          <div role="status"><h2>Message sent</h2><p>We'll reply within one business day, Monday to Friday.</p></div>
+          <div role="status"><h2>Message sent</h2><p>{PREVIEW ? "This is a preview, so nothing was really sent. On the live site you'd see: we'll reply within one business day, Monday to Friday." : "We'll reply within one business day, Monday to Friday."}</p></div>
         ) : (
           <form className="form" onSubmit={submit} aria-busy={sending}>
             <div aria-hidden="true" className="trap"><input type="text" name="website" tabIndex={-1} autoComplete="off" /></div>

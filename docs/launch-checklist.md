@@ -9,5 +9,5 @@ Merging this branch to `main` replaces the live store. Do these in order, on the
 5. **Add-ons and the kit.** Each needs its own Wix product that the supplier ships, and an answer on whether it travels in the trimmer's parcel. Then `approved: true`.
 6. **Printer.** Hide its listings (don't delete them) and switch off its discount rules.
 7. **Checkout design.** Header `#F7D6D9` with the wordmark, form `#FFFFFF`, summary and tinted boxes `#FCEFF0`, dividers `#EBCDD1`, buttons `#2E0715`, place order `#A3082E`, corners 4, express buttons rectangular. Wix does not allow changing its fonts or layout.
-8. **Contact form.** Set the `CONTACT_FORM_ENDPOINT` repository variable, or messages can't be sent.
+8. **Contact form (blocks the launch).** Messages go to "My Form" in Wix Forms (`src/rest/wix-support.js`). Send one test message, check that it shows in the Wix dashboard and that the owner gets an alert, then delete the test. Refunds and order questions all depend on this form.
 9. **Go live.** Merge, then go through cart and checkout once on a phone.

@@ -31,12 +31,12 @@ now and on a custom domain later without code changes.
 | Base44 piece | Now |
 | --- | --- |
 | Hosting | GitHub Pages |
-| `submitSupportMessage` function | `VITE_CONTACT_FORM_ENDPOINT` (repo variable `CONTACT_FORM_ENDPOINT`): any form service that takes a JSON POST, e.g. Formspree |
+| `submitSupportMessage` function | `src/rest/wix-support.js`: sends the message to "My Form" in Wix Forms, so it shows in the Wix dashboard. Not yet tested with a real message |
 | `metaCapi` function | Browser Meta Pixel only. Use Wix's Meta integration for server events |
 | `trackWixOrder`, auth pages | Not used by the live site; dropped |
 
 ## Before pointing pointnemo.store here
 1. Add the new site address to the Wix headless OAuth app's allowed redirect domains, or checkout won't return to `/thank-you`.
-2. Set `CONTACT_FORM_ENDPOINT`.
+2. Send a test message through the contact form and check that it shows in the Wix dashboard under Forms & Submissions.
 3. Test a full checkout on the github.io URL.
 4. Only then change DNS, and only then cancel Base44.
