@@ -28,7 +28,6 @@ export default function CheckoutMockup() {
         <div className="ck-top">{look === "new" ? <span className="wordmark">Point Nemo</span> : null}<span className="ck-bag" /></div>
         <div className="ck-sum"><span>Show summary ({itemCount || 1} {itemCount > 1 ? "items" : "item"})</span><strong>{total}</strong></div>
         <div className="ck-body">
-          <p className="ck-express"><span>Express checkout</span></p>
           {Object.entries(FIELDS).map(([title, fields]) => (
             <section key={title}>
               <h2>{title}</h2>

@@ -1,7 +1,7 @@
 // Stand-in for the Wix cart, used only by the preview build (see vite.config.js). It answers in the
 // same shape as src/rest/wix-store-cart.js and applies the proposed bundle prices, so the drawer
 // shows what Wix would charge once the matching discount rules exist. It never contacts Wix.
-import { ADD_ONS, OFFERS, TRIMMER } from "@/data/trimmer";
+import { ADD_ONS, KIT, OFFERS, TRIMMER } from "@/data/trimmer";
 
 let lines = [];
 const usd = (n) => ({ amount: n.toFixed(2), convertedAmount: n.toFixed(2) });
@@ -30,8 +30,7 @@ function cart() {
       status: "IN_STOCK",
       name: { original: l.name },
       quantityInfo: { confirmedQuantity: l.qty },
-      source: { catalogReference: { catalogItemId: l.product, options: {} } },
-      previewColour: l.colour,
+      source: { catalogReference: { catalogItemId: l.product, options: { variantId: l.variant } } },
       attributes: {},
       pricing: { totalPrice: usd(cents(l.qty * l.price * (l.id.startsWith("t") ? share : 1))) },
     })),
@@ -46,11 +45,11 @@ export async function estimateCurrentCart() {
 }
 export async function addToCart(product, variant, qty = 1) {
   await wait();
-  const extra = ADD_ONS.find((a) => a.wixId === product);
-  const id = `${extra ? "x" : "t"}-${product}-${variant || ""}`;
+  const other = product === "kit" ? KIT : ADD_ONS.find((a) => a.id === product);
+  const id = `${other ? "x" : "t"}-${product}-${variant || ""}`;
   const had = lines.find((l) => l.id === id);
   if (had) had.qty += qty;
-  else lines.push({ id, product, qty, colour: variant, name: extra?.name ?? TRIMMER.name, price: Number(extra?.price ?? TRIMMER.price) });
+  else lines.push({ id, product, variant, qty, name: other?.name ?? TRIMMER.name, price: Number(other?.price ?? TRIMMER.price) });
   return cart();
 }
 export async function removeFromCart(id) { await wait(); lines = lines.filter((l) => l.id !== id); return cart(); }

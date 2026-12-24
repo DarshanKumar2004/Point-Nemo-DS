@@ -5,7 +5,7 @@ import { useCart } from "@/context/CartContext";
 import { warmCheckout } from "@/rest/wix-store-cart";
 import { Close, Lock } from "@/components/Icons";
 import TrimmerArt from "@/art/TrimmerArt";
-import { DELIVERY, PREVIEW, TRIMMER, money, tierFor } from "@/data/trimmer";
+import { DELIVERY, KIT, PREVIEW, TRIMMER, money, tierFor } from "@/data/trimmer";
 
 function cartMoney(m, cart) {
   const value = m?.convertedAmount ?? m?.amount;
@@ -24,7 +24,9 @@ const saved = (item) => Math.max(0, Math.round((apart(item) - amount(item.pricin
 function Line({ item, cart, loading, updateQuantity, removeItem }) {
   const ref = item.source?.catalogReference;
   const mine = ref?.catalogItemId === TRIMMER.wixId;
-  const colour = TRIMMER.colours.find((c) => (c.variantId && c.variantId === ref?.options?.variantId) || (PREVIEW && c.id === item.previewColour));
+  const variant = ref?.options?.variantId;
+  const kit = KIT && ref?.catalogItemId === (KIT.wixId || "kit");
+  const colour = TRIMMER.colours.find((c) => variant && [c.variantId, KIT?.variants[c.id], PREVIEW && c.id].includes(variant));
   const qty = item.quantityInfo?.confirmedQuantity ?? 1;
   const stock = item.quantityInfo?.availableQuantity;
   const full = Number.isFinite(stock) && qty >= stock;
@@ -33,7 +35,7 @@ function Line({ item, cart, loading, updateQuantity, removeItem }) {
   return (
     <li className="line">
       <div className="line-pic">
-        {mine && !TRIMMER.photos.length ? <TrimmerArt colour={colour?.id} /> : picture ? <img src={picture} alt="" /> : null}
+        {mine || kit ? <TrimmerArt colour={colour?.id} /> : picture ? <img src={picture} alt="" /> : null}
       </div>
       <div className="line-main">
         <p className="line-name">{item.name?.original}</p>
@@ -77,8 +79,9 @@ export default function CartDrawer() {
   const panel = useRef(null);
   const lines = cart?.lineItems ?? [];
   const blocked = lines.some((l) => l.status && l.status !== "IN_STOCK");
-  const saving = amount(summary?.priceSummary?.discount)
-    + lines.filter((l) => l.source?.catalogReference?.catalogItemId === TRIMMER.wixId).reduce((n, l) => n + saved(l), 0);
+  // Everything at its one-at-a-time price, less what the cart really comes to.
+  const full = lines.reduce((n, l) => n + (saved(l) > 0 && l.source?.catalogReference?.catalogItemId === TRIMMER.wixId ? apart(l) : amount(l.pricing?.totalPrice)), 0);
+  const saving = summary ? full - amount(summary.priceSummary?.subtotal) : 0;
   const subtotal = cartMoney(summary?.priceSummary?.subtotal ?? cart?.subtotal, cart);
 
   // Escape closes it, the page behind stays put, and focus goes in and comes back.

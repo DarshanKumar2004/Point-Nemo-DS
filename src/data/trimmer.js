@@ -10,15 +10,15 @@ export const TRIMMER = {
   name: "Cordless Split End Trimmer",
   // Must equal the Wix price. The cart always shows and charges the Wix price.
   price: "49.99",
-  // Wix product. Swap this for the product TeemDrop imports, so orders reach the supplier.
-  wixId: "dd103fcb-185b-43bf-9afe-de746d48847f",
+  // The product TeemDrop imported, so orders reach the supplier. Hidden in Wix until launch.
+  wixId: "0bd2ccfc-a1bb-41a9-b9da-308a37266825",
   // A colour is offered for sale only once its Wix variant id is filled in: without one, the
   // shopper's choice would never reach the order.
   colours: [
-    { id: "black", name: "Black", swatch: "#29282B", variantId: "", sku: "SUHACHH00144-A1" },
-    { id: "red", name: "Red", swatch: "#D0141F", variantId: "", sku: "SUHACHH00144-A0" },
-    { id: "pink", name: "Pink", swatch: "#C99FAD", variantId: "", sku: "SUHACHH00144-A3" },
-    { id: "white", name: "White", swatch: "#F1EFF2", variantId: "", sku: "SUHACHH00144-A2" },
+    { id: "black", name: "Black", swatch: "#29282B", variantId: "820e3195-8405-4965-8d3a-490aacda74ac", sku: "SUHACHH00144-A1" },
+    { id: "red", name: "Red", swatch: "#D0141F", variantId: "7e325b60-e2f3-48f8-95e3-df11b4033573", sku: "SUHACHH00144-A0" },
+    { id: "pink", name: "Pink", swatch: "#C99FAD", variantId: "2ffc41b7-402c-441d-ab04-53a60410c6eb", sku: "SUHACHH00144-A3" },
+    { id: "white", name: "White", swatch: "#F1EFF2", variantId: "fdbdc0b7-7dc8-42fa-9e19-9d1037d95636", sku: "SUHACHH00144-A2" },
   ],
   // Real product photos: { src, alt }. While this is empty the hero shows a cut-out on drawn hair.
   photos: [],
@@ -38,6 +38,16 @@ export const OFFERS = {
     // Four or more: a percentage, so the fourth trimmer never costs more than the third did.
     more: { from: 4, percentOff: 20 },
   },
+  // The kit has no struck-out price: that would only be honest if we sold every piece on its own.
+  // It needs its own Wix product with a variant for each color: variants = { black: id, red: id, ... }.
+  kit: {
+    approved: false,
+    price: "59.99",
+    name: "Split End Trimmer Kit",
+    contents: "Trimmer, 4 sectioning clips, comb and satin scrunchie",
+    wixId: "",
+    variants: {},
+  },
   launch: { approved: false, laterPrice: "59.99", lastDay: "2027-01-31" },
 };
 const single = Number(TRIMMER.price);
@@ -47,6 +57,8 @@ export const TIERS = [
     ? OFFERS.bundles.tiers.map((t) => ({ qty: t.qty, price: Number(t.price), apart: Math.round(single * t.qty * 100) / 100 }))
     : []),
 ];
+const { kit } = OFFERS;
+export const KIT = PREVIEW || (kit.approved && kit.wixId) ? { ...kit, qty: "kit", price: Number(kit.price), apart: Number(kit.price) } : null;
 export const tierFor = (qty) => TIERS.find((t) => t.qty === qty);
 
 /** The launch line, or null once the last day has passed. */
@@ -58,12 +70,13 @@ export function launchOffer(now = new Date()) {
 }
 
 /**
- * Small extras offered beside the button: { id, name, line, price, wixId, variantId, photo, approved }.
- * An extra goes live only once it has a Wix product our supplier ships. While the list is empty the
- * preview shows a marked placeholder and the live site shows nothing.
+ * Small extras offered with a tick beside the button. An extra goes live only once it is approved and
+ * has a Wix product our supplier ships.
  */
-export const ADD_ONS = [];
-export const addOns = ADD_ONS.filter((a) => a.wixId && (PREVIEW || a.approved));
+export const ADD_ONS = [
+  { id: "clips", name: "4 sectioning clips", line: "Keep the rest of your hair out of the way", price: "9.99", wixId: "", variantId: "", photo: "", approved: false },
+];
+export const addOns = ADD_ONS.filter((a) => PREVIEW || (a.approved && a.wixId));
 
 export const COLOURS = TRIMMER.colours.filter((c) => PREVIEW || c.variantId);
 export const money = (n) => `$${Number(n).toFixed(2)}`;

@@ -43,7 +43,7 @@ function BuyBar({ pick, watch }) {
   return (
     <div className={`buybar ${show ? "on" : ""}`} aria-hidden={!show}>
       <p>
-        {pick.qty === 1 ? "Split end trimmer" : `${pick.qty} trimmers`}
+        {pick.kit ? "The kit" : pick.qty === 1 ? "Split end trimmer" : `${pick.qty} trimmers`}
         <span><strong>{money(pick.total)}</strong>{pick.total === pick.tier.price && pick.tier.apart > pick.tier.price && <s>{money(pick.tier.apart)}</s>}</span>
       </p>
       <button type="button" className="btn" onClick={buy} disabled={busy} tabIndex={show ? 0 : -1}>{busy ? "Adding…" : "Add to cart"}</button>
@@ -67,7 +67,7 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero-in">
           <div className="hero-copy">
-            <h1>Trim the split ends. Keep the length.</h1>
+            <h1><span>Trim the split ends.</span> <span>Keep the length.</span></h1>
             <p className="lede">
               A cordless trimmer that takes off only the tips that stick out. Growing it out no longer means giving inches back at every trim.
             </p>
@@ -90,9 +90,9 @@ export default function Home() {
       <section className="band dark">
         <div className="wrap split">
           <div className="head">
-            <h2>Half an inch a month is slow. Keep all of it.</h2>
+            <h2>Half an inch a month is slow. Keep it.</h2>
             <p>
-              Hair grows about six inches in a good year. Regular trims are what keep the ends neat, and they're also where most of that new length goes.
+              Hair grows about six inches in a good year. Regular trims keep the ends neat, and they can also take back most of that new length.
             </p>
           </div>
           <Growth />
