@@ -4,7 +4,7 @@ import HeroArt from "@/art/HeroArt";
 import GlideDemo from "@/art/GlideDemo";
 import TrimmerArt from "@/art/TrimmerArt";
 import BuyBox, { useBuy, useSelection } from "@/components/BuyBox";
-import inHand from "@/assets/in-hand.webp";
+import selfUse from "@/assets/self-use.webp";
 import chamber from "@/assets/chamber.webp";
 import { COLOURS, DOES, DOES_NOT, FAQS, SPECS, STEPS, TRIMMER, money } from "@/data/trimmer";
 import { trackViewContent } from "@/lib/pixel";
@@ -103,7 +103,7 @@ export default function Home() {
 
       <section className="band" id="how">
         <div className="wrap split">
-          <img className="pic" src={inHand} width="720" height="900" loading="lazy" alt="A hand holding the black trimmer beside long, dark red hair" />
+          <img className="pic" src={selfUse} width="720" height="900" loading="lazy" alt="A woman holding the black trimmer to a section of her own long, dark hair by a window" />
           <div>
             <h2>A trim in front of your own mirror</h2>
             <ol className="steps">
@@ -134,7 +134,7 @@ export default function Home() {
             <dl className="specs">
               {SPECS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
             </dl>
-            <p className="fine after-specs">Our scene pictures are made with AI from photos of the real trimmer. The color pictures are the maker's own.</p>
+            <p className="fine after-specs">Our scene pictures, the woman in them included, are made with AI from photos of the real trimmer. The color pictures are the maker's own.</p>
           </div>
         </div>
       </section>
