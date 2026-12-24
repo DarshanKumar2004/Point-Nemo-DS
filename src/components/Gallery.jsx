@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import HeroArt from "@/art/HeroArt";
 import TrimmerArt from "@/art/TrimmerArt";
+import { Enlarge } from "@/components/Icons";
+import Lightbox from "@/components/Lightbox";
 import { GALLERY } from "@/data/gallery";
 import { COLOURS } from "@/data/trimmer";
 
@@ -16,15 +18,26 @@ function Thumb({ item, colour }) {
   return <img src={item.src} alt="" />;
 }
 
-/** Swipe on a phone, click the small pictures on a computer. `show` = { at } jumps to a picture. */
+const Picture = ({ item, colour, lazy }) => (item.kind === "hero" ? <HeroArt colour={colour} />
+  : item.kind === "lineup" ? <Lineup />
+  : <img src={item.src} alt={item.alt} loading={lazy ? "lazy" : undefined} draggable="false" />);
+
+/** Swipe on a phone, click the small pictures on a computer. `show` = { at } jumps to a picture. A tap enlarges. */
 export default function Gallery({ colour, show }) {
   const rail = useRef(null);
   const [at, setAt] = useState(0);
+  const [open, setOpen] = useState(null);
 
-  const go = (i) => {
+  const go = (i, jump) => {
     const slide = rail.current?.children[i];
-    if (slide) rail.current.scrollTo({ left: slide.offsetLeft - rail.current.offsetLeft, behavior: still() ? "instant" : "smooth" });
+    if (slide) rail.current.scrollTo({ left: slide.offsetLeft - rail.current.offsetLeft, behavior: jump || still() ? "instant" : "smooth" });
   };
+  // Closing the large view leaves the gallery on the picture that was open.
+  const close = useCallback((i) => {
+    setOpen(null);
+    go(i, true);
+    rail.current?.children[i]?.querySelector(".g-open").focus({ preventScroll: true });
+  }, []);
   useEffect(() => { if (show) go(show.at); }, [show]);
 
   const onScroll = () => {
@@ -43,9 +56,8 @@ export default function Gallery({ colour, show }) {
         <ul className="g-rail" ref={rail} onScroll={onScroll} tabIndex={0} aria-label="Swipe or use the arrow keys to see more">
           {GALLERY.map((g, i) => (
             <li key={g.id}>
-              {g.kind === "hero" ? <HeroArt colour={colour} />
-                : g.kind === "lineup" ? <Lineup />
-                : <img src={g.src} alt={g.alt} loading={i > 1 ? "lazy" : undefined} draggable="false" />}
+              <Picture item={g} colour={colour} lazy={i > 1} />
+              <button type="button" className="g-open" aria-label={`Enlarge: ${g.label}`} onClick={() => setOpen(i)}><span><Enlarge /></span></button>
             </li>
           ))}
         </ul>
@@ -56,6 +68,7 @@ export default function Gallery({ colour, show }) {
           <button type="button" key={g.id} aria-label={g.label} aria-current={i === at} onClick={() => go(i)}><Thumb item={g} colour={colour} /></button>
         ))}
       </div>
+      {open !== null && <Lightbox start={open} draw={(g) => <Picture item={g} colour={colour} />} onClose={close} />}
     </div>
   );
 }

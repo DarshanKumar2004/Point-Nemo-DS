@@ -1,141 +1,104 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import TrimmerArt from "@/art/TrimmerArt";
-import { drawLock, prepare, rng } from "@/art/hair";
+import { prepare } from "@/art/hair";
+import { layTips, makeTips, paintLock, paintTip } from "@/art/lock";
 
-const TIPS = 64;
-// A cut tip rests, then grows back. Each one keeps its own time, so the lock fills in unevenly.
-const REST = 3200;
-const GROW = 5200;
+const TIPS = 180;
+// Once the trimmer has moved back past a cut tip, it rests a moment and then grows. Each one keeps its
+// own time, so the lock fills in unevenly.
+const REST = 500;
+const LATE = 1800;
+const GROW = 3800;
 // The trimmer travels from 4% to 96% of the stage.
 const EDGE = 0.04;
 const SPAN = 1 - EDGE * 2;
 const clamp = (n) => Math.min(1, Math.max(0, n));
-const mid = (x, h) => h * (0.5 + 0.055 * Math.sin(x * 5.2 + 0.6));
-const half = (x, h) => h * (0.2 - 0.035 * x);
 
 /**
- * Slide the trimmer along a lock and see what it does: only the tips that stick out are cut. The
- * whole picture takes the drag from wherever it starts, and the slider under it does the same for a
- * thumb or a keyboard. After a rest the tips grow back, so it can be done again and again.
+ * Slide the trimmer along a lock and see what it does: only the split tips that stick out are cut.
+ * Everything to the left of the trimmer has been trimmed and stays clean. Tips grow back only to its
+ * right, so sliding back and then forward again gives a fresh pass every time. The whole picture takes
+ * the drag from wherever it starts, and the slider under it does the same for a thumb or a keyboard.
  */
 export default function GlideDemo({ colour }) {
   const box = useRef(null);
   const hair = useRef(null);
   const top = useRef(null);
   const tool = useRef(null);
-  const size = useRef({ w: 0, h: 0 });
-  const live = useRef({ pos: 0, goal: 0, raf: 0, seen: true, touched: false, drag: null, falling: [], still: false });
+  const size = useRef({ w: 0, h: 0, reach: 0 });
+  const live = useRef({ pos: 0, goal: 0, raf: 0, last: 0, seen: true, touched: false, drag: null, falling: [], still: false });
   const [goal, setGoal] = useState(0);
   const [left, setLeft] = useState(TIPS);
   const [caught, setCaught] = useState(0);
-
-  const tips = useMemo(() => {
-    const r = rng(29);
-    return Array.from({ length: TIPS }, (_, i) => ({
-      x: 0.13 + ((i + r() * 0.8) / TIPS) * 0.81,
-      side: i % 2 ? 1 : -1,
-      u: 0.45 + r() * 0.5,
-      len: 0.09 + r() * 0.1,
-      lean: 0.35 + r() * 0.75,
-      fork: 0.35 + r() * 0.3,
-      late: r() * 2600,
-      cutAt: 0,
-    }));
-  }, []);
+  const tips = useMemo(() => makeTips(TIPS), []);
 
   const api = useRef(null);
   if (!api.current) {
     const s = live.current;
 
-    /** 0 just cut, 1 fully grown. */
-    const grown = (t, now) => {
-      if (!t.cutAt) return 1;
-      const k = clamp((now - t.cutAt - REST - t.late) / GROW);
-      if (k >= 1) t.cutAt = 0;
-      // Without motion a tip comes back in one step instead of growing on screen.
-      return s.still ? Math.floor(k) : k * k * (3 - 2 * k);
-    };
-
-    const paint = (now) => {
+    const paint = () => {
       const { w, h } = size.current;
       if (!w) return;
       const ctx = top.current.getContext("2d");
       ctx.clearRect(0, 0, w, h);
       ctx.lineCap = "round";
-      ctx.lineWidth = 1.7;
-      ctx.strokeStyle = "#5A0E28";
-      ctx.beginPath();
-      for (const t of tips) {
-        const g = grown(t, now);
-        if (g <= 0.02) continue;
-        const x = t.x * w;
-        const y = mid(t.x, h) + t.side * t.u * half(t.x, h);
-        const L = t.len * h * 1.5 * g;
-        // The end splits only once it has grown out most of the way.
-        const split = clamp((g - 0.55) / 0.45);
-        const ex = x + Math.cos(t.lean) * L;
-        const ey = y + t.side * Math.sin(t.lean) * L;
-        const f = split > 0 ? 1 - (1 - t.fork) * split : 1;
-        const fx = x + (ex - x) * f;
-        const fy = y + (ey - y) * f;
-        ctx.moveTo(x - L * 0.5, y - t.side * 2);
-        ctx.quadraticCurveTo(x, y, fx, fy);
-        if (split > 0) {
-          ctx.moveTo(fx, fy);
-          ctx.lineTo(ex, ey - t.side * L * 0.16 * split);
-          ctx.moveTo(fx, fy);
-          ctx.lineTo(ex - L * 0.12 * split, ey + t.side * L * 0.2 * split);
-        }
-      }
-      ctx.stroke();
-      // Clippings are drawn up into the clear head.
-      ctx.strokeStyle = "#A3082E";
-      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      // Eased, so a tip starts and stops growing softly.
+      for (const t of tips) if (t.g > 0.02) paintTip(ctx, t, t.g * t.g * (3 - 2 * t.g));
+      // What was cut keeps its shape while the clear head draws it in.
       const hx = (EDGE + s.pos * SPAN) * w;
-      const hy = h * 0.34;
+      const hy = h * 0.36;
       for (const p of s.falling) {
         const k = p.age * p.age;
-        const px = p.x + (hx - p.x) * k;
-        const py = p.y + p.side * Math.sin(p.age * 3.1) * h * 0.08 * (1 - p.age) + (hy - p.y) * k;
-        ctx.globalAlpha = 1 - k * 0.8;
-        ctx.beginPath();
-        ctx.moveTo(px - 5, py - p.side * 2);
-        ctx.lineTo(px + 5, py + p.side * 3);
-        ctx.stroke();
+        ctx.save();
+        ctx.globalAlpha = 1 - k * 0.85;
+        ctx.translate(p.tip.x0 + (hx - p.tip.x0) * k, p.tip.y0 + p.tip.side * Math.sin(p.age * 3.1) * h * 0.07 * (1 - p.age) + (hy - p.tip.y0) * k);
+        ctx.rotate(p.tip.side * p.age * 1.7);
+        ctx.scale(1 - k * 0.6, 1 - k * 0.6);
+        paintTip(ctx, p.tip, p.g, p.tip.x0, p.tip.y0);
+        ctx.restore();
       }
-      ctx.globalAlpha = 1;
     };
 
-    /** Cut every grown tip the blades passed between two places, whichever way they went. */
-    const cut = (a, b, now) => {
-      const { w, h } = size.current;
-      const lo = EDGE + Math.min(a, b) * SPAN - 0.012;
-      const hi = EDGE + Math.max(a, b) * SPAN + 0.012;
+    /** Trim everything up to the blades, then let what lies clear of the trimmer's right side grow. */
+    const tend = (dt) => {
+      const blades = EDGE + s.pos * SPAN;
       let n = 0;
+      let growing = false;
       for (const t of tips) {
-        if (t.x < lo || t.x > hi || grown(t, now) < 0.35) continue;
-        t.cutAt = now;
-        n += 1;
-        if (!s.still) s.falling.push({ x: t.x * w, y: mid(t.x, h) + t.side * half(t.x, h) * 1.25, side: t.side, age: 0 });
+        if (t.x <= blades + 0.004) {
+          if (t.g > 0.35) {
+            n += 1;
+            if (!s.still) s.falling.push({ tip: t, g: t.g, age: 0 });
+          }
+          t.g = 0;
+          t.wait = 0;
+        } else if (t.g < 1 && t.x > blades + size.current.reach) {
+          growing = true;
+          t.wait += dt;
+          if (t.wait < REST + t.late * LATE) continue;
+          // Without motion a tip comes back in one step instead of growing on screen.
+          t.g = s.still ? 1 : Math.min(1, t.g + dt / GROW);
+        }
       }
       if (n) setCaught((c) => c + n);
+      return growing;
     };
 
     const step = (now) => {
       s.raf = 0;
-      const before = s.pos;
+      const dt = Math.min(50, now - (s.last || now));
+      s.last = now;
       const gap = s.goal - s.pos;
       s.pos = s.still || Math.abs(gap) < 0.002 ? s.goal : s.pos + gap * (s.drag ? 0.5 : 0.16);
-      if (s.pos !== before) {
-        cut(before, s.pos, now);
-        tool.current.style.left = `${(EDGE + s.pos * SPAN) * 100}%`;
-      }
-      s.falling.forEach((p) => { p.age += 0.032; });
+      tool.current.style.left = `${(EDGE + s.pos * SPAN) * 100}%`;
+      const growing = tend(dt);
+      s.falling.forEach((p) => { p.age += dt / 330; });
       s.falling = s.falling.filter((p) => p.age < 1);
-      paint(now);
-      const open = tips.filter((t) => t.cutAt).length;
-      setLeft(TIPS - open);
-      if (s.seen && (s.pos !== s.goal || s.falling.length || open)) s.raf = requestAnimationFrame(step);
+      paint();
+      setLeft(tips.filter((t) => t.g > 0.35).length);
+      if (s.seen && (s.pos !== s.goal || s.falling.length || growing)) s.raf = requestAnimationFrame(step);
+      else s.last = 0;
     };
     const wake = () => { if (!s.raf && s.seen) s.raf = requestAnimationFrame(step); };
     const moveTo = (v) => {
@@ -156,22 +119,11 @@ export default function GlideDemo({ colour }) {
     const draw = () => {
       const { width: w, height: h } = box.current.getBoundingClientRect();
       if (!w || (w === size.current.w && h === size.current.h)) return;
-      size.current = { w, h };
-      const ctx = prepare(hair.current, w, h);
-      drawLock(ctx, {
-        at: (t, u) => {
-          const x = -0.03 + t * 1.0;
-          return [x * w, mid(x, h) + u * half(x, h) * (1 + 0.1 * Math.sin(x * 9))];
-        },
-        strands: Math.round(h * 1.25),
-        steps: 40,
-        bands: [0.2, 0.5, 0.8],
-        seed: 5,
-        width: 1.5,
-        end: (u, r) => 0.955 + r() * 0.045 - Math.abs(u) * 0.02,
-      });
-      prepare(top.current, w, h);
-      api.current.paint(performance.now());
+      size.current = { w, h, reach: (tool.current.offsetWidth / 2 / w) * 0.92 };
+      paintLock(prepare(hair.current, w, h, 3), w, h);
+      prepare(top.current, w, h, 3);
+      layTips(tips, w, h);
+      api.current.paint();
     };
     draw();
     const ro = new ResizeObserver(draw);
@@ -196,7 +148,7 @@ export default function GlideDemo({ colour }) {
       cancelAnimationFrame(s.raf);
       s.raf = 0;
     };
-  }, []);
+  }, [tips]);
 
   // The drag is relative: the trimmer moves as far as the finger does, wherever it started. A tap
   // sends the trimmer to that spot. `touch-action: pan-y` leaves up and down swipes to the page.
@@ -255,7 +207,7 @@ export default function GlideDemo({ colour }) {
         <div><dt>Length lost</dt><dd>Just the tips</dd></div>
       </dl>
       <p className="fine">
-        This is a drawing that shows how it works, not a before and after. Here the ends grow back in seconds so you can go again. Real hair takes much longer.
+        This is a drawing that shows how it works, not a before and after. Here the ends grow back in seconds when you slide back, so you can go again. Real hair takes much longer.
       </p>
     </div>
   );

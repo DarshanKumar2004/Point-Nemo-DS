@@ -60,8 +60,8 @@ export function drawLock(ctx, { at, strands = 260, steps = 30, seed = 7, bands =
 }
 
 /** Size a canvas for the screen's pixels and return its context in CSS units. */
-export function prepare(canvas, w, h) {
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+export function prepare(canvas, w, h, most = 2) {
+  const dpr = Math.min(most, window.devicePixelRatio || 1);
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   const ctx = canvas.getContext("2d");

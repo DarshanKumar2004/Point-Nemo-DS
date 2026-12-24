@@ -138,11 +138,11 @@ export default function BuyBox({ pick, onColour, buttonRef }) {
         <Trust />
         <p className="price">
           <strong>{money(set.price)}</strong>
-          {set.off > 0 && <><s><span className="sr">Compared with </span>{money(set.apart)}</s><em>{set.off}% less</em></>}
+          {set.off > 0 && <><s><span className="sr">Compared with </span>{money(set.apart)}</s><em>{set.off}% off</em></>}
         </p>
         {set.off > 0 && (
           <p className="against">
-            {set.trimmers === 1 ? "than the regular price. This is our launch price." : `than ${COMPARED}`}
+            {set.trimmers === 1 ? "the regular price. This is our launch price." : COMPARED}
           </p>
         )}
       </div>

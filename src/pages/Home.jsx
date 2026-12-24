@@ -35,7 +35,7 @@ function SetList() {
           <Link to={`${PRODUCT_PATH}?set=${s.id}`}>
             <span className="set-name">{s.name}</span>
             <span className="set-line">{s.line}</span>
-            <span className="set-price"><strong>{money(s.price)}</strong>{s.off > 0 && <><s><span className="sr">Compared with </span>{money(s.apart)}</s><em>{s.off}% less</em></>}</span>
+            <span className="set-price"><strong>{money(s.price)}</strong>{s.off > 0 && <><s><span className="sr">Compared with </span>{money(s.apart)}</s><em>{s.off}% off</em></>}</span>
           </Link>
         </li>
       ))}
@@ -69,7 +69,7 @@ export default function Home() {
         <div className="wrap">
           <div className="head">
             <h2>Glide it down. Watch what it catches.</h2>
-            <p>Slide anywhere on the hair. The long strands pass straight through, and the split tips don't.</p>
+            <p>Slide anywhere on the hair. The long strands pass straight through, and the split tips don't. Slide back and they grow in again.</p>
           </div>
           <GlideDemo colour="black" />
         </div>
