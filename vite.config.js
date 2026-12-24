@@ -12,6 +12,7 @@ const quietPreview = {
     order: 'pre',
     handler: (html) => html
       .replace(/<!-- Meta Pixel -->[\s\S]*<!-- End Microsoft Clarity -->/, '<meta name="robots" content="noindex" />')
+      .replace('</title>', '</title>\n    <meta name="claude:search" content="Private preview of the split end trimmer store: product page, bundles, cart and a checkout mockup" />')
       .replace(/\s*<link rel="(dns-prefetch|preconnect)" href="https:\/\/(checkout|www\.wixapis|static\.parastorage)[^>]*>/g, ''),
   },
 };
