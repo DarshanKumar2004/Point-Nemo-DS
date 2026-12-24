@@ -1,9 +1,7 @@
 import { useState } from "react";
-// Static hosting has no server, so messages go to a form service (Formspree, FormSubmit, Wix Forms
-// webhook, ...). Set VITE_CONTACT_FORM_ENDPOINT at build time (GitHub repo > Settings > Variables).
-const FORM_ENDPOINT = import.meta.env.VITE_CONTACT_FORM_ENDPOINT || "";
 import { MessageSquare, Clock, Package, Loader2, Send, CheckCircle2 } from "lucide-react";
 import Reveal from "@/components/Reveal";
+import { sendSupportMessage } from "@/rest/wix-support";
 
 const FAQ = [
   {
@@ -49,17 +47,11 @@ export default function Contact() {
         setStatus("sent");
         return;
       }
-      if (!FORM_ENDPOINT) throw new Error("The contact form isn't connected yet. Please try again later.");
       delete payload.website;
-      const res = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ ...payload, _subject: `Point Nemo support: ${payload.subject || "message"}` }),
-      });
-      if (!res.ok) throw new Error("We couldn't send your message. Please try again.");
+      await sendSupportMessage(payload);
       setStatus("sent");
-    } catch (failure) {
-      setError(failure?.message || "We couldn't send your message. Please try again.");
+    } catch {
+      setError("We couldn't send your message. Please try again.");
       setStatus("idle");
     }
   };
