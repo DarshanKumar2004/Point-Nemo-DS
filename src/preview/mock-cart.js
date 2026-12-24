@@ -1,26 +1,34 @@
 // Stand-in for the Wix cart, used only by the preview build (see vite.config.js). It answers in the
-// same shape as src/rest/wix-store-cart.js and applies the proposed bundle prices, so the drawer
+// same shape as src/rest/wix-store-cart.js and applies the planned set prices, so the drawer
 // shows what Wix would charge once the matching discount rules exist. It never contacts Wix.
-import { ADD_ONS, OFFERS, TRIMMER } from "@/data/trimmer";
+import { ADD_ONS, OFFERS, TRIMMER, trimmersPrice } from "@/data/trimmer";
 
 let lines = [];
 const usd = (n) => ({ amount: n.toFixed(2), convertedAmount: n.toFixed(2) });
+const OTHERS = [...ADD_ONS, OFFERS.ritual.extras];
 const wait = () => new Promise((r) => setTimeout(r, 220));
 const cents = (n) => Math.round(n * 100) / 100;
 
 function totals() {
   const each = Number(TRIMMER.price);
   const count = lines.filter((l) => l.id.startsWith("t")).reduce((n, l) => n + l.qty, 0);
-  const { tiers, more } = OFFERS.bundles;
-  const tier = tiers.find((t) => t.qty === count);
   const before = lines.reduce((n, l) => n + l.qty * l.price, 0);
-  const trimmers = tier ? Number(tier.price) : count >= more.from ? cents(each * (1 - more.percentOff / 100)) * count : each * count;
+  const trimmers = trimmersPrice(count);
   const discount = cents(each * count - trimmers);
-  return { subtotal: cents(before - discount), discount, share: count ? trimmers / (each * count) : 1 };
+  return { subtotal: cents(before - discount), discount, trimmers, share: count ? trimmers / (each * count) : 1 };
 }
 
 function cart() {
-  const { subtotal, share } = totals();
+  const { subtotal, share, trimmers } = totals();
+  // Each trimmer line gets its share, and the last one takes the odd cent, so the lines add up.
+  const last = lines.filter((l) => l.id.startsWith("t")).at(-1);
+  let rest = trimmers;
+  const priced = (l) => {
+    if (!l.id.startsWith("t")) return cents(l.qty * l.price);
+    const part = l === last ? cents(rest) : cents(l.qty * l.price * share);
+    rest -= part;
+    return part;
+  };
   return {
     id: "preview",
     customerInfo: { currencyCode: "USD" },
@@ -32,7 +40,7 @@ function cart() {
       quantityInfo: { confirmedQuantity: l.qty },
       source: { catalogReference: { catalogItemId: l.product, options: { variantId: l.variant } } },
       attributes: {},
-      pricing: { totalPrice: usd(cents(l.qty * l.price * (l.id.startsWith("t") ? share : 1))) },
+      pricing: { totalPrice: usd(priced(l)) },
     })),
   };
 }
@@ -45,7 +53,7 @@ export async function estimateCurrentCart() {
 }
 export async function addToCart(product, variant, qty = 1) {
   await wait();
-  const other = ADD_ONS.find((a) => a.id === product);
+  const other = OTHERS.find((a) => a.id === product);
   const id = `${other ? "x" : "t"}-${product}-${variant || ""}`;
   const had = lines.find((l) => l.id === id);
   if (had) had.qty += qty;

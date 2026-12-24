@@ -13,14 +13,14 @@ export const POLICIES = {
       {
         heading: "Delivery times",
         body: [
-          "Free standard shipping is tracked and takes 7 to 15 days after packing, so 8 to 18 days in all. Express shipping ($7.99, chosen at checkout) takes 5 to 8 days after packing, so 6 to 11 days in all. These times are for addresses in the United States. Other countries can take longer.",
+          "Free standard shipping is tracked and takes 7 to 15 days after packing, so 8 to 18 days in all. These times are for addresses in the United States. Other countries can take longer.",
           "Delivery dates shown on the site are estimates based on these carrier times.",
         ],
       },
       {
         heading: "Shipping costs",
         body: [
-          "We ship to the United States, Canada, the United Kingdom, Australia and New Zealand. Standard shipping is free on every order, with no minimum. Express shipping is an optional $7.99 upgrade at Secure Checkout.",
+          "We ship to the United States, Canada, the United Kingdom, Australia and New Zealand. Standard shipping is free on every order, with no minimum. Faster shipping, where checkout offers it, is an optional extra. Its price depends on your country and is calculated at Secure Checkout before you pay.",
           "Any import duties or taxes charged by your country are the responsibility of the recipient.",
         ],
       },
@@ -121,7 +121,7 @@ export const POLICIES = {
       {
         heading: "Pricing",
         body: [
-          "Prices are shown in US dollars. Standard shipping is free on every order; Express shipping is an optional $7.99 upgrade at Secure Checkout. We reserve the right to change prices at any time; changes never affect an order already confirmed.",
+          "Prices are shown in US dollars. Standard shipping is free on every order; Faster shipping, where checkout offers it, is an optional extra priced for your country at Secure Checkout. We reserve the right to change prices at any time; changes never affect an order already confirmed.",
         ],
       },
       {

@@ -12,7 +12,7 @@ const quietPreview = {
     order: 'pre',
     handler: (html) => html
       .replace(/<!-- Meta Pixel -->[\s\S]*<!-- End Microsoft Clarity -->/, '<meta name="robots" content="noindex" />')
-      .replace('</title>', '</title>\n    <meta name="claude:search" content="Preview of a one-product store for a cordless split end trimmer, in black cherry and blush pink. Pick a color and a bundle, drag the trimmer along a lock of hair to see how it works, add to a stand-in cart and open a mockup of the matching checkout. Nothing can be bought here." />')
+      .replace('</title>', '</title>\n    <meta name="claude:search" content="Preview of a one-product store for a cordless split end trimmer, in black cherry and blush pink. A home page with a lock of hair to trim again and again, a product page with swipeable pictures and a short film, three sets to choose from, a stand-in cart and a mockup of the matching checkout. Nothing can be bought here." />')
       .replace(/\s*<link rel="(dns-prefetch|preconnect)" href="https:\/\/(checkout|www\.wixapis|static\.parastorage)[^>]*>/g, ''),
   },
 };

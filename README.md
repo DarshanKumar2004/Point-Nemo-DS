@@ -5,12 +5,13 @@ Wix still runs the catalog, cart, checkout (checkout.pointnemo.store) and paymen
 Wix headless REST API (`src/rest/`).
 
 ## Pages
-- `/`: the split end trimmer, the one product this store sells.
+- `/`: home, with the glide demo, how to use it, and the three sets.
+- `/split-end-trimmer`: the product page, with the pictures (`src/data/gallery.js`), sets, colors, facts and questions. `?set=duo` opens it on that set.
 - `/about`, `/contact`, `/policies/:policy`, `/thank-you`.
-- Old addresses (`/ai-voice-sticker-printer`, `/shop`, `/product/*`) open the front page.
+- Old addresses (`/ai-voice-sticker-printer`, `/product/*`) open the front page, and `/shop` opens the product page.
 
 Everything about the product (price, Wix id, colors, delivery times, answers) is in `src/data/trimmer.js`.
-Bundles, the launch price and add-ons are there too, each behind an `approved` flag that stays off
+The sets, the launch price, add-ons and reviews are there too, and each offer has an `approved` flag that stays off
 until Wix charges the same amount. See `docs/launch-checklist.md`.
 
 ## Develop

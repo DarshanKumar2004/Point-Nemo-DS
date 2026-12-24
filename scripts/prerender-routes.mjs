@@ -8,7 +8,22 @@ const SITE = 'https://pointnemo.store';
 const DIST = 'dist';
 
 const ROUTES = [
-  { path: '/', title: 'Cordless Split End Trimmer | Point Nemo' },
+  { path: '/', title: 'Point Nemo | Trim the split ends. Keep the length.' },
+  {
+    path: '/split-end-trimmer',
+    title: 'Cordless Split End Trimmer | Point Nemo',
+    type: 'product',
+    // Search engines read the price here, so it must equal the Wix price.
+    product: {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: 'Cordless Split End Trimmer',
+      description: 'A cordless trimmer that takes off only the tips that stick out, so your hair keeps its length. $49.99 with free tracked shipping and a 30-day money-back guarantee.',
+      image: [`${SITE}/media/trimmer-share.jpg`],
+      brand: { '@type': 'Brand', name: 'Point Nemo' },
+      offers: { '@type': 'Offer', priceCurrency: 'USD', price: '49.99', availability: 'https://schema.org/InStock' },
+    },
+  },
   {
     path: '/about',
     title: 'About Point Nemo',
@@ -36,6 +51,8 @@ for (const r of ROUTES) {
   let html = base
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(r.title)}</title>`)
     .replace('</head>', `    <link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />\n${r.noindex ? '    <meta name="robots" content="noindex" />\n' : ''}  </head>`);
+  if (r.type) html = html.replace(/(<meta property="og:type" content=")[^"]*/, `$1${r.type}`);
+  if (r.product) html = html.replace('</head>', () => `    <script type="application/ld+json">${JSON.stringify(r.product)}</script>\n  </head>`);
   if (r.description) {
     const d = esc(r.description);
     html = html

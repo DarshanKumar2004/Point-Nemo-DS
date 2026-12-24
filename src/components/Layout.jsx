@@ -4,7 +4,7 @@ import { useCart } from "@/context/CartContext";
 import CartDrawer from "@/components/CartDrawer";
 import Wordmark from "@/components/Wordmark";
 import { Bag } from "@/components/Icons";
-import { PREVIEW } from "@/data/trimmer";
+import { PREVIEW, PRODUCT_PATH } from "@/data/trimmer";
 
 function CartButton() {
   const { itemCount, setIsOpen } = useCart();
@@ -26,9 +26,10 @@ function PreviewBar() {
   }, [go, setIsOpen]);
   return (
     <div className="preview-bar">
-      <span>Preview. Prices and offers are proposals.</span>
+      <span>Preview</span>
       <span className="preview-links">
-        <button type="button" onClick={() => go("/")}>Site</button>
+        <button type="button" onClick={() => go("/")}>Home</button>
+        <button type="button" onClick={() => go(PRODUCT_PATH)}>Product</button>
         <button type="button" onClick={() => go("/checkout-mockup")}>Checkout</button>
       </span>
     </div>
@@ -44,8 +45,9 @@ export default function Layout() {
         <div className="wrap top-in">
           <Wordmark />
           <nav aria-label="Main">
+            <Link to={PRODUCT_PATH}>Shop</Link>
             <Link to="/#how">How it works</Link>
-            <Link to="/#questions">Questions</Link>
+            <Link to={`${PRODUCT_PATH}#questions`}>Questions</Link>
           </nav>
           <CartButton />
         </div>

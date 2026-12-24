@@ -28,7 +28,7 @@ export default function ScrollToTop() {
     const isFirst = firstLoad.current;
     firstLoad.current = false;
     // Back/forward keeps the browser's own scroll position. The one exception is the very first
-    // load with a #hash (an ad or a shared link to /#questions or /#buy): the
+    // load with a #hash (an ad or a shared link to /#how): the
     // browser looks for the target before React has drawn it, so scroll there ourselves.
     if (navigationType === "POP" && !(isFirst && hash)) return;
 

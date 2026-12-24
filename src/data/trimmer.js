@@ -24,40 +24,72 @@ export const TRIMMER = {
 
 /**
  * Offers. Each one shows on the live site only after `approved` is true, and `approved` may only be
- * set once Wix charges the same amount: bundles need their automatic discount rules (see
- * docs/launch-checklist.md), and the launch price needs the later price to really start on that day.
+ * set once Wix charges the same amount: The Duo needs its automatic discount rule (see
+ * docs/launch-checklist.md), The Full Ritual needs a Wix product for its extras, and the launch
+ * price needs the later price to really start on that day.
  * The preview build shows them all, so they can be judged first.
  */
 export const OFFERS = {
-  // Struck-out figure = what the same number costs one at a time. It is never an old price.
-  bundles: {
+  // Struck-out figure = two trimmers bought one at a time. It is never an old price.
+  duo: { approved: false, price: "84.99" },
+  // Three or more trimmers, set in the cart: a percentage, so the price each never goes back up.
+  more: { from: 3, percentOff: 15 },
+  // The Full Ritual is trimmers at their set price plus this one extras product, so any two colors
+  // work without a Wix variant for every pair. PROPOSAL: the price is open, no case is confirmed to
+  // fit, and nobody has confirmed that it all ships in one parcel.
+  ritual: {
     approved: false,
-    tiers: [{ qty: 2, price: "84.99" }, { qty: 3, price: "119.99" }],
-    // Four or more: a percentage, so the fourth trimmer never costs more than the third did.
-    more: { from: 4, percentOff: 20 },
-  },
-  // The kit has no struck-out price: that would only be honest if we sold every piece on its own.
-  // It needs its own Wix product with a variant for each color: variants = { black: id, red: id, ... }.
-  kit: {
-    approved: false,
-    price: "59.99",
-    name: "Split End Trimmer Kit",
-    contents: "Trimmer, 4 sectioning clips, comb and satin scrunchie",
-    wixId: "",
-    variants: {},
+    trimmers: 2,
+    extras: {
+      id: "extras",
+      name: "Scrunchie, clips and case",
+      line: "Satin scrunchie, 4 sectioning clips and a zip case",
+      price: "60.00",
+      wixId: "",
+      variantId: "",
+    },
   },
   launch: { approved: false, laterPrice: "59.99", lastDay: "2027-01-31" },
 };
 const single = Number(TRIMMER.price);
-export const TIERS = [
-  { qty: 1, price: single, apart: single },
-  ...(PREVIEW || OFFERS.bundles.approved
-    ? OFFERS.bundles.tiers.map((t) => ({ qty: t.qty, price: Number(t.price), apart: Math.round(single * t.qty * 100) / 100 }))
-    : []),
-];
-const { kit } = OFFERS;
-export const KIT = kit.approved && kit.wixId ? { ...kit, qty: "kit", price: Number(kit.price), apart: Number(kit.price) } : null;
-export const tierFor = (qty) => TIERS.find((t) => t.qty === qty);
+const round = (n) => Math.round(n * 100) / 100;
+
+/** What `n` trimmers cost together. The same sums as the Wix discount rules. */
+const duoOn = PREVIEW || OFFERS.duo.approved;
+export function trimmersPrice(n) {
+  if (!duoOn || n < 2) return round(single * n);
+  if (n === 2) return Number(OFFERS.duo.price);
+  return n < OFFERS.more.from ? round(single * n) : round(single * n * (1 - OFFERS.more.percentOff / 100));
+}
+
+const { ritual } = OFFERS;
+export const EXTRAS = PREVIEW || (ritual.approved && ritual.extras.wixId) ? { ...ritual.extras, price: Number(ritual.extras.price) } : null;
+
+/** The sets on sale, smallest first. `apart` is the trimmers bought one at a time. */
+export const SETS = [
+  { id: "everyday", name: "The Everyday", trimmers: 1, line: "One trimmer and its USB cable" },
+  duoOn && { id: "duo", name: "The Duo", trimmers: 2, line: "Two trimmers, one to keep and one to give" },
+  EXTRAS && {
+    id: "ritual",
+    name: "The Full Ritual",
+    trimmers: ritual.trimmers,
+    extras: EXTRAS,
+    line: `${ritual.trimmers === 1 ? "One trimmer" : "Two trimmers"}, a satin scrunchie, 4 clips and a zip case`,
+    proposal: !ritual.approved,
+  },
+].filter(Boolean).map((s) => {
+  const trimmers = trimmersPrice(s.trimmers);
+  return { ...s, price: round(trimmers + (s.extras?.price ?? 0)), save: round(single * s.trimmers - trimmers), apart: round(single * s.trimmers) };
+});
+export const setById = (id) => SETS.find((s) => s.id === id);
+export const PRODUCT_PATH = "/split-end-trimmer";
+
+/**
+ * Reviews from real buyers, and nothing else. While `count` is 0 the page shows the 30-day refund in
+ * this spot instead: no stars, no empty boxes. Fill it only from reviews collected through Wix.
+ * items: [{ name, stars, date, text }]
+ */
+export const REVIEWS = { count: 0, average: 0, items: [] };
 
 /** The launch line, or null once the last day has passed. */
 export function launchOffer(now = new Date()) {
@@ -68,7 +100,7 @@ export function launchOffer(now = new Date()) {
 }
 
 /**
- * Small extras offered with a tick beside the button. An extra goes live only once it is approved and
+ * Small extras offered with a tick under the button. An extra goes live only once it is approved and
  * has a Wix product our supplier ships.
  */
 export const ADD_ONS = [
@@ -84,7 +116,8 @@ export const money = (n) => `$${Number(n).toFixed(2)}`;
 export const DELIVERY = {
   pack: "1 to 3 days",
   standard: { price: "Free", transit: "7 to 15 days", total: "8 to 18 days" },
-  express: { price: "$7.99", transit: "5 to 8 days", total: "6 to 11 days" },
+  // Priced by country in Wix. No rate or number of days here until each country's is confirmed.
+  faster: "Faster shipping costs extra, calculated at checkout for your country.",
 };
 
 /** Arrival window for an order placed today, standard shipping to a US address. */
@@ -113,7 +146,7 @@ export const DOES_NOT = [
 export const SPECS = [
   ["Blades", "Stainless steel"],
   ["Body", "ABS plastic, clear clippings chamber"],
-  ["Power", "Built-in battery, charges by USB"],
+  ["Power", "Built-in battery, charges by USB-C"],
   ["Battery life", "3 to 6 hours a charge, as rated by the maker"],
   ["In the box", "The trimmer and a USB charging cable"],
 ];
@@ -137,7 +170,7 @@ export const FAQS = [
   },
   {
     q: "When will it arrive?",
-    a: `Orders take ${DELIVERY.pack} to pack. Free standard shipping then takes ${DELIVERY.standard.transit} to a US address, so plan on ${DELIVERY.standard.total} in all. Express is ${DELIVERY.express.price} and takes ${DELIVERY.express.total} in all. You get a tracking link by email.`,
+    a: `Orders take ${DELIVERY.pack} to pack. Free standard shipping then takes ${DELIVERY.standard.transit} to a US address, so plan on ${DELIVERY.standard.total} in all. ${DELIVERY.faster} You get a tracking link by email.`,
   },
   {
     q: "What if I don't like it?",

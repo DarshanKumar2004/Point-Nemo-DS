@@ -1,11 +1,11 @@
 // Slide-over cart. Prices and totals always come from the Wix cart, never from our own numbers,
 // so what is shown here is what checkout charges. Shipping and tax are settled at checkout.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { warmCheckout } from "@/rest/wix-store-cart";
 import { Close, Lock } from "@/components/Icons";
 import TrimmerArt from "@/art/TrimmerArt";
-import { DELIVERY, KIT, TRIMMER, money, tierFor } from "@/data/trimmer";
+import { ADD_ONS, DELIVERY, EXTRAS, OFFERS, PREVIEW, TRIMMER, money, setById, trimmersPrice } from "@/data/trimmer";
 
 function cartMoney(m, cart) {
   const value = m?.convertedAmount ?? m?.amount;
@@ -25,8 +25,7 @@ function Line({ item, cart, loading, updateQuantity, removeItem }) {
   const ref = item.source?.catalogReference;
   const mine = ref?.catalogItemId === TRIMMER.wixId;
   const variant = ref?.options?.variantId;
-  const kit = KIT && ref?.catalogItemId === KIT.wixId;
-  const colour = TRIMMER.colours.find((c) => variant && [c.variantId, KIT?.variants[c.id]].includes(variant));
+  const colour = TRIMMER.colours.find((c) => variant && c.variantId === variant);
   const qty = item.quantityInfo?.confirmedQuantity ?? 1;
   const stock = item.quantityInfo?.availableQuantity;
   const full = Number.isFinite(stock) && qty >= stock;
@@ -35,7 +34,7 @@ function Line({ item, cart, loading, updateQuantity, removeItem }) {
   return (
     <li className="line">
       <div className="line-pic">
-        {mine || kit ? <TrimmerArt colour={colour?.id} /> : picture ? <img src={picture} alt="" /> : null}
+        {mine ? <TrimmerArt colour={colour?.id} /> : picture ? <img src={picture} alt="" /> : null}
       </div>
       <div className="line-main">
         <p className="line-name">{item.name?.original}</p>
@@ -58,24 +57,57 @@ function Line({ item, cart, loading, updateQuantity, removeItem }) {
   );
 }
 
-/** One more trimmer at the bundle price. Shown only when Wix has the discount for it. */
-function OneMore({ lines, loading, updateQuantity }) {
-  const mine = lines.filter((l) => l.source?.catalogReference?.catalogItemId === TRIMMER.wixId);
+const productOf = (l) => l.source?.catalogReference?.catalogItemId;
+
+/**
+ * The next set up from what is in the cart. One trimmer: a second one at The Duo's price. Two: the
+ * extras that make it The Full Ritual. Nothing is added until the shopper presses the button, and
+ * "No thanks" puts the offer away for this visit.
+ */
+function StepUp({ lines, loading, updateQuantity, addToCart, removeItem }) {
+  const [declined, setDeclined] = useState([]);
+  const mine = lines.filter((l) => productOf(l) === TRIMMER.wixId);
   const count = mine.reduce((n, l) => n + (l.quantityInfo?.confirmedQuantity ?? 0), 0);
-  const now = tierFor(count);
-  const next = tierFor(count + 1);
-  if (!now || !next) return null;
-  const add = next.price - now.price;
+  const has = (item) => lines.find((l) => productOf(l) === (item.wixId || item.id));
+  const clips = lines.find((l) => ADD_ONS.some((a) => a.id === "clips" && (a.wixId || a.id) === productOf(l)));
+
+  let offer = null;
+  if (count === 1 && setById("duo")) {
+    offer = {
+      id: "duo",
+      title: `Make it The Duo for ${money(trimmersPrice(2) - trimmersPrice(1))} more`,
+      line: `A second trimmer, instead of ${money(TRIMMER.price)}. Keep one, give one.`,
+      yes: "Add a second trimmer",
+      take: () => updateQuantity(mine[0].id, 2),
+    };
+  } else if (EXTRAS && count === OFFERS.ritual.trimmers && !has(EXTRAS)) {
+    // Someone who already took the clips pays only the difference: the set's clips replace theirs.
+    const less = clips ? amount(clips.pricing?.totalPrice) : 0;
+    offer = {
+      id: "ritual",
+      title: `Make it The Full Ritual for ${money(EXTRAS.price - less)} more`,
+      line: `${EXTRAS.line}.${clips ? " Its clips take the place of the ones in your cart." : ""}`,
+      yes: "Add all three",
+      tag: PREVIEW && !OFFERS.ritual.approved,
+      take: async () => {
+        if ((await addToCart(EXTRAS.wixId || EXTRAS.id, EXTRAS.variantId || undefined, 1)) !== null && clips) await removeItem(clips.id);
+      },
+    };
+  }
+  if (!offer || declined.includes(offer.id)) return null;
   return (
-    <div className="onemore">
-      <p><strong>Add one for someone else, {money(add)}</strong><span>Instead of {money(TRIMMER.price)}. The price drops by itself.</span></p>
-      <button type="button" className="btn btn-line" disabled={loading} onClick={() => updateQuantity(mine[0].id, (mine[0].quantityInfo?.confirmedQuantity ?? 1) + 1)}>Add</button>
+    <div className="stepup">
+      <p><strong>{offer.title}</strong><span>{offer.line}</span>{offer.tag && <span className="tag">Proposal, not confirmed</span>}</p>
+      <div>
+        <button type="button" className="btn btn-line" disabled={loading} onClick={offer.take}>{offer.yes}</button>
+        <button type="button" className="link" onClick={() => setDeclined((d) => [...d, offer.id])}>No thanks</button>
+      </div>
     </div>
   );
 }
 
 export default function CartDrawer() {
-  const { cart, summary, itemCount, isOpen, setIsOpen, removeItem, updateQuantity, checkout, checkingOut, loading, error, clearError } = useCart();
+  const { cart, summary, itemCount, isOpen, setIsOpen, addToCart, removeItem, updateQuantity, checkout, checkingOut, loading, error, clearError } = useCart();
   const panel = useRef(null);
   const lines = cart?.lineItems ?? [];
   const blocked = lines.some((l) => l.status && l.status !== "IN_STOCK");
@@ -127,7 +159,7 @@ export default function CartDrawer() {
             <ul className="lines">
               {lines.map((item) => <Line key={item.id} {...{ item, cart, loading, updateQuantity, removeItem }} />)}
             </ul>
-            <OneMore {...{ lines, loading, updateQuantity }} />
+            <StepUp {...{ lines, loading, updateQuantity, addToCart, removeItem }} />
             <footer>
               {saving > 0.005 && <p className="sum save"><span>You save</span><span>{money(saving)}</span></p>}
               <p className="sum total"><span>Subtotal</span><span>{subtotal}</span></p>
@@ -135,7 +167,7 @@ export default function CartDrawer() {
                 {checkingOut ? "Opening secure checkout…" : loading ? "Updating…" : <><Lock /> Check out</>}
               </button>
               <p className="fine">
-                Free standard shipping, {DELIVERY.standard.total} to US addresses. You choose shipping and see tax before you pay. 30-day money-back guarantee.
+                Free standard shipping, {DELIVERY.standard.total} to US addresses. {DELIVERY.faster} You see tax before you pay. 30-day money-back guarantee.
               </p>
             </footer>
           </>

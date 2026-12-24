@@ -1,13 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import HeroArt from "@/art/HeroArt";
 import GlideDemo from "@/art/GlideDemo";
 import TrimmerArt from "@/art/TrimmerArt";
-import BuyBox, { useBuy, useSelection } from "@/components/BuyBox";
 import selfUse from "@/assets/self-use.webp";
-import chamber from "@/assets/chamber.webp";
-import { COLOURS, DOES, DOES_NOT, FAQS, SPECS, STEPS, TRIMMER, money } from "@/data/trimmer";
-import { trackViewContent } from "@/lib/pixel";
+import { COLOURS, PRODUCT_PATH, PREVIEW, SETS, STEPS, TRIMMER, launchOffer, money } from "@/data/trimmer";
 
 /** Three months of average growth, and what is left of it after each kind of trim. */
 function Growth() {
@@ -29,40 +26,26 @@ function Growth() {
   );
 }
 
-/** Phone buy bar: shows once the first button has scrolled away, hides again by the last one. */
-function BuyBar({ pick, watch }) {
-  const { buy, busy } = useBuy(pick);
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const seen = new Set();
-    const io = new IntersectionObserver((es) => {
-      es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
-      setShow(seen.size === 0);
-    });
-    watch.forEach((r) => r.current && io.observe(r.current));
-    return () => io.disconnect();
-  }, []);
+/** Each set on its own row, opening the product page with that set picked. */
+function SetList() {
   return (
-    <div className={`buybar ${show ? "on" : ""}`} aria-hidden={!show}>
-      <p>
-        {pick.kit ? "The kit" : pick.qty === 1 ? "Split end trimmer" : `${pick.qty} trimmers`}
-        <span><strong>{money(pick.total)}</strong>{pick.total === pick.tier.price && pick.tier.apart > pick.tier.price && <s>{money(pick.tier.apart)}</s>}</span>
-      </p>
-      <button type="button" className="btn" onClick={buy} disabled={busy} tabIndex={show ? 0 : -1}>{busy ? "Adding…" : "Add to cart"}</button>
-    </div>
+    <ul className="set-list">
+      {SETS.map((s) => (
+        <li key={s.id}>
+          <Link to={`${PRODUCT_PATH}?set=${s.id}`}>
+            <span className="set-name">{s.name}</span>
+            <span className="set-line">{s.line}{PREVIEW && s.proposal && <> <span className="tag">Proposal, not confirmed</span></>}</span>
+            <span className="set-price"><strong>{money(s.price)}</strong>{s.save > 0 && !s.extras && <s><span className="sr">Bought one at a time: </span>{money(s.apart)}</s>}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export default function Home() {
-  const pick = useSelection();
-  const colour = pick.colours[0];
-  const first = useRef(null);
-  const last = useRef(null);
-
-  useEffect(() => {
-    document.title = `${TRIMMER.name} | Point Nemo`;
-    trackViewContent();
-  }, []);
+  const launch = launchOffer();
+  useEffect(() => { document.title = "Point Nemo | Trim the split ends. Keep the length."; }, []);
 
   return (
     <>
@@ -73,19 +56,23 @@ export default function Home() {
             <p className="lede">
               A cordless trimmer that takes off only the tips that stick out. Growing it out no longer means giving inches back at every trim.
             </p>
-            <div ref={first}><BuyBox pick={pick} name="hero" /></div>
+            <div className="hero-go">
+              <Link to={PRODUCT_PATH} className="btn">Shop the trimmer, {money(TRIMMER.price)}</Link>
+              <a href="#try" className="btn btn-line">Try it on a lock of hair</a>
+            </div>
+            {launch && <p className="fine">{money(TRIMMER.price)} until {launch.until}, then {money(launch.laterPrice)}. Free shipping.</p>}
           </div>
         </div>
-        <HeroArt colour={colour} />
+        <HeroArt colour="black" />
       </section>
 
       <section className="band petal" id="try">
         <div className="wrap">
           <div className="head">
             <h2>Glide it down. Watch what it catches.</h2>
-            <p>Drag the trimmer along the lock. The long strands pass straight through, and the split tips don't.</p>
+            <p>Slide anywhere on the hair. The long strands pass straight through, and the split tips don't.</p>
           </div>
-          <GlideDemo colour={colour} />
+          <GlideDemo colour="black" />
         </div>
       </section>
 
@@ -113,50 +100,19 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="band petal">
-        <div className="wrap split even">
-          <div>
-            <h2>What it does</h2>
-            <ul className="does">{DOES.map((d) => <li key={d}>{d}</li>)}</ul>
-          </div>
-          <div>
-            <h2>What it doesn't</h2>
-            <ul className="does not">{DOES_NOT.map((d) => <li key={d}>{d}</li>)}</ul>
-          </div>
-        </div>
-      </section>
-
-      <section className="band">
-        <div className="wrap split">
-          <img className="pic square" src={chamber} width="900" height="900" loading="lazy" alt="Close view of the clear chamber with fine clippings at the bottom" />
-          <div>
-            <h2>The details</h2>
-            <dl className="specs">
-              {SPECS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-            </dl>
-            <p className="fine after-specs">Our scene pictures, the woman in them included, are made with AI from photos of the real trimmer. The color pictures are the maker's own.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="band petal" id="questions">
-        <div className="wrap narrow">
-          <h2>Questions</h2>
-          {FAQS.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
-          <p className="after">Something else? <Link to="/contact">Send us a message</Link>.</p>
-        </div>
-      </section>
-
-      <section className="band blush close" id="buy">
+      <section className="band blush close" id="sets">
         <div className="wrap close-in">
           <div>
             <h2>Keep growing it.</h2>
             <div className="lineup">{COLOURS.map((c) => <TrimmerArt key={c.id} colour={c.id} title={`The trimmer in ${c.name.toLowerCase()}`} />)}</div>
           </div>
-          <div ref={last}><BuyBox pick={pick} name="close" /></div>
+          <div>
+            <SetList />
+            <Link to={PRODUCT_PATH} className="btn wide">Choose your colors</Link>
+            <p className="fine">Our scene pictures, the woman in them included, are made with AI from photos of the real trimmer. The color pictures are the maker's own.</p>
+          </div>
         </div>
       </section>
-      <BuyBar pick={pick} watch={[first, last]} />
     </>
   );
 }
