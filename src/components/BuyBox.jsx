@@ -63,7 +63,7 @@ function Colours({ set, colours, setColourAt, colourOf, setColourOf, onColour })
       pick: (id) => { setColourAt(i, id); onColour?.(id); },
     })),
     ...set.items.filter((p) => p.colours.length).map((p) => ({
-      id: p.id, art: p.id, options: p.colours, value: colourOf(p), label: p.short, sample: p.sample, pick: (id) => setColourOf(p, id),
+      id: p.id, art: p.id, options: p.colours, value: colourOf(p), label: p.short, pick: (id) => setColourOf(p, id),
     })),
   ].filter((s) => s.options.length);
   const now = slots.find((s) => s.id === at) ?? slots[0];
@@ -76,14 +76,14 @@ function Colours({ set, colours, setColourAt, colourOf, setColourOf, onColour })
             const colour = s.options.find((c) => c.id === s.value);
             return (
               <button type="button" key={s.id} aria-pressed={s === now} aria-label={`${s.label}, ${colour.name}`} onClick={() => setAt(s.id)}>
-                <PieceArt kind={s.art} colour={colour.swatch} />
+                <PieceArt kind={s.art} colour={colour.id} />
                 <span>{s.label}</span>
               </button>
             );
           })}
         </div>
       )}
-      <Swatches name={`colour-${now.id}`} label={now.label} quiet={slots.length > 1} options={now.options} value={now.value} onPick={now.pick} sample={now.sample} />
+      <Swatches name={`colour-${now.id}`} label={now.label} quiet={slots.length > 1} options={now.options} value={now.value} onPick={now.pick} />
     </div>
   );
 }
@@ -118,11 +118,12 @@ function AddOns({ set, extras, toggleExtra, colourOf, setColourOf }) {
     <div className="addon" key={p.id}>
       <label>
         <input type="checkbox" checked={extras.includes(p)} onChange={() => toggleExtra(p.id)} />
-        <span><strong>Add {/^\d/.test(p.name) ? p.name : `a ${p.name.toLowerCase()}`}</strong><small>{p.line}</small></span>
+        <PieceArt kind={p.id} colour={colourOf(p)} />
+        <span><strong><span className="sr">Add </span>{p.name}</strong><small>{p.line}</small></span>
         <strong>+{money(piecePrice(p, set.trimmers))}</strong>
       </label>
       {extras.includes(p) && p.colours.length > 0 && (
-        <Swatches name={`extra-${p.id}`} label="Color" options={p.colours} value={colourOf(p)} onPick={(id) => setColourOf(p, id)} sample={p.sample} />
+        <Swatches name={`extra-${p.id}`} label="Color" quiet options={p.colours} value={colourOf(p)} onPick={(id) => setColourOf(p, id)} />
       )}
     </div>
   ));
@@ -153,6 +154,7 @@ export default function BuyBox({ pick, onColour, buttonRef }) {
         {busy ? "Adding…" : `Add to cart, ${money(total)}`}
       </button>
       <AddOns {...pick} />
+      {addOns.length > 0 && <p className="see-extras"><a href="#extras">See the {addOns.map((p) => p.short.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " and $1")} up close</a></p>}
       <ul className="promise" id="promise">
         <li><strong>Free shipping.</strong> Order today and it reaches a US address {arrival()}. {DELIVERY.faster}</li>
         <li><strong>30 days to change your mind.</strong> We refund you, and you don't post anything back.</li>

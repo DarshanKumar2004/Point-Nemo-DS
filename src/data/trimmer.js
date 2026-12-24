@@ -1,3 +1,15 @@
+import caseBeige from "@/assets/addons/case.webp";
+import clipsBeige from "@/assets/addons/clips-beige.webp";
+import clipsBlack from "@/assets/addons/clips-black.webp";
+import clipsPink from "@/assets/addons/clips-pink.webp";
+import clipsRose from "@/assets/addons/clips-rose.webp";
+import clipsSilver from "@/assets/addons/clips-silver.webp";
+import scrunchieBlack from "@/assets/addons/scrunchie-black.webp";
+import scrunchieChampagne from "@/assets/addons/scrunchie-champagne.webp";
+import scrunchiePink from "@/assets/addons/scrunchie-pink.webp";
+import scrunchieWhite from "@/assets/addons/scrunchie-white.webp";
+import scrunchieWine from "@/assets/addons/scrunchie-wine.webp";
+
 /**
  * The one product this store sells. Every price, id, fact and answer on the site is read from here.
  *
@@ -45,35 +57,50 @@ export const TRIMMER = {
  * product our supplier ships; a color only once it has its own Wix variant. `match` is the color
  * picked for the shopper from their first trimmer, until they choose another.
  *
- * `sample` is a note the preview shows beside colors that aren't final. The clip colors are stand-ins
- * from the supplier's listing. The scrunchie's names and variants are real, its shades are by eye.
+ * Photos, names and facts are the supplier's own, read on Dec 24, 2026; each color's photo is of that
+ * color. The four clips in a picture are one photo repeated, because the clips are sold one by one.
  */
 const clips = {
-  id: "clips", name: "4 sectioning clips", short: "Clips", line: "Keep the rest of your hair out of the way", price: PRICES.clips, wixId: "", approved: false, sample: "Sample colors",
+  id: "clips", name: "4 sectioning clips", short: "Clips", line: "9 cm duckbill clips, plated metal", price: PRICES.clips, wixId: "", approved: false,
+  title: "Four sectioning clips",
+  why: "Clip the rest of your hair out of the way and trim one flat section at a time.",
+  facts: ["Four duckbill clips in one color", "9 cm (3.5 in) long, with a slim tip for picking up a section", "Metal with a plated finish"],
   colours: [
-    { id: "black", name: "Black", swatch: "#29282B", variantId: "" },
-    { id: "silver", name: "Silver white", swatch: "#DDDDE0", variantId: "" },
-    { id: "beige", name: "Beige", swatch: "#D9C3A5", variantId: "" },
+    { id: "black", name: "Black", swatch: "#29282B", variantId: "", photo: clipsBlack },
+    { id: "silver", name: "Silver white", swatch: "#D9D9D6", variantId: "", photo: clipsSilver },
+    { id: "beige", name: "Beige", swatch: "#E6E4D6", variantId: "", photo: clipsBeige },
+    { id: "pink", name: "Pink", swatch: "#F5C1C8", variantId: "", photo: clipsPink },
+    { id: "rose", name: "Rose", swatch: "#E0466D", variantId: "", photo: clipsRose },
   ],
-  match: { black: "black", red: "black", pink: "beige", white: "silver" },
+  match: { black: "black", red: "rose", pink: "pink", white: "silver" },
 };
 const travelCase = {
-  id: "case", name: "Zip travel case", short: "Case", line: "Keeps the set together when you travel", price: PRICES.case, inSet: PRICES.caseInSet, wixId: "6c122fce-648c-48dc-8af3-5e97b4afe2bb", approved: false, colours: [],
+  id: "case", name: "Zip travel case", short: "Case", line: "Two zip layers, in beige", price: PRICES.case, inSet: PRICES.caseInSet, wixId: "6c122fce-648c-48dc-8af3-5e97b4afe2bb", approved: false, colours: [],
+  title: "Zip travel case", photo: caseBeige,
+  why: "One place for the set, on the shelf or in a suitcase.",
+  facts: ["Two layers, each with its own zipper", "About 34 cm (13.4 in) long, with a handle on top", "Beige faux leather that wipes clean"],
 };
 const scrunchie = {
-  id: "scrunchie", name: "Satin scrunchie", short: "Scrunchie", line: "Holds finished hair without a tight band", price: PRICES.scrunchie, wixId: "16790ad2-e535-4940-9e4e-194adffe1717", approved: false, sample: "Sample shades",
+  id: "scrunchie", name: "Satin scrunchie", short: "Scrunchie", line: "Full and soft, in five colors", price: PRICES.scrunchie, wixId: "16790ad2-e535-4940-9e4e-194adffe1717", approved: false,
+  title: "Satin scrunchie",
+  why: "Ties your hair up loosely once you've finished.",
+  facts: ["One full, oversized scrunchie", "Satin fabric with a soft shine", "Made by hand"],
   colours: [
-    { id: "black", name: "Black", swatch: "#29282B", variantId: "58b7e257-14a0-4c9e-83db-3e76ab7801c3" },
-    { id: "wine", name: "Wine red", swatch: "#7A1730", variantId: "f3fb0a64-6a7c-4f3d-848c-418b14f39f2b" },
-    { id: "pink", name: "Pink", swatch: "#E3B0BC", variantId: "88a5783b-c210-404d-be41-2e6bc3ff2966" },
-    { id: "champagne", name: "Champagne", swatch: "#E2CDB0", variantId: "bf54c3ca-1e16-4dee-9872-b5643c96ce4e" },
-    { id: "white", name: "White", swatch: "#F4F2F0", variantId: "e2ad62c3-497e-4dbc-9bce-3967eb84bcc0" },
+    { id: "black", name: "Black", swatch: "#1B1D24", variantId: "58b7e257-14a0-4c9e-83db-3e76ab7801c3", photo: scrunchieBlack },
+    { id: "wine", name: "Wine red", swatch: "#7A1629", variantId: "f3fb0a64-6a7c-4f3d-848c-418b14f39f2b", photo: scrunchieWine },
+    { id: "pink", name: "Pink", swatch: "#E0B0B4", variantId: "88a5783b-c210-404d-be41-2e6bc3ff2966", photo: scrunchiePink },
+    { id: "champagne", name: "Champagne", swatch: "#D3BF9C", variantId: "bf54c3ca-1e16-4dee-9872-b5643c96ce4e", photo: scrunchieChampagne },
+    { id: "white", name: "White", swatch: "#F1F0EE", variantId: "e2ad62c3-497e-4dbc-9bce-3967eb84bcc0", photo: scrunchieWhite },
   ],
   match: { black: "black", red: "wine", pink: "pink", white: "white" },
 };
 const ready = (p) => PREVIEW || (p.approved && Boolean(p.wixId) && (!p.colours.length || p.colours.some((c) => c.variantId)));
 export const PIECES = [clips, travelCase, scrunchie].map((p) => ({ ...p, colours: p.colours.filter((c) => PREVIEW || c.variantId) }));
+export const pieceById = (id) => PIECES.find((p) => p.id === id);
 export const addOns = PIECES.filter(ready);
+
+/** The photo of a piece in a color. */
+export const photoOf = (p, colour) => p.photo ?? (p.colours.find((c) => c.id === colour) ?? p.colours[0])?.photo;
 
 /** How a product and a color are named in the cart. The preview has no Wix ids for the pieces yet. */
 export const cartId = (p) => p.wixId || p.id;

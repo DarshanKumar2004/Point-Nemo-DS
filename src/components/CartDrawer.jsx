@@ -42,7 +42,7 @@ function Line({ item, cart, loading, updateQuantity, removeItem }) {
   return (
     <li className="line">
       <div className="line-pic">
-        {isTrimmer(item) ? <TrimmerArt colour={colour?.id} /> : picture ? <img src={picture} alt="" /> : piece ? <PieceArt kind={piece.id} colour={colour?.swatch} /> : null}
+        {isTrimmer(item) ? <TrimmerArt colour={colour?.id} /> : piece ? <PieceArt kind={piece.id} colour={colour?.id} /> : picture ? <img src={picture} alt="" /> : null}
       </div>
       <div className="line-main">
         <p className="line-name">{item.name?.original}</p>
@@ -104,8 +104,11 @@ function StepUp({ cart, lines, loading, addToCart }) {
   return (
     <div className="stepup">
       <p><strong>Make it {next.name} for {money(more)} more</strong><span>Adds {list}.</span></p>
+      <ul className="stepup-pics" aria-hidden="true">
+        {pieces.map((p) => <li key={p.id}><PieceArt kind={p.id === "second" ? "trimmer" : p.id} colour={colour(p)} /></li>)}
+      </ul>
       {pieces.filter((p) => p.colours.length > 1).map((p) => (
-        <Swatches key={p.id} name={`up-${p.id}`} label={p.label} options={p.colours} value={colour(p)} onPick={(id) => setOwn((o) => ({ ...o, [p.id]: id }))} sample={p.sample} />
+        <Swatches key={p.id} name={`up-${p.id}`} label={p.label} options={p.colours} value={colour(p)} onPick={(id) => setOwn((o) => ({ ...o, [p.id]: id }))} />
       ))}
       <div className="stepup-go">
         <button type="button" className="btn btn-line" disabled={loading} onClick={add}>{pieces.length > 1 ? "Add them" : "Add it"}</button>

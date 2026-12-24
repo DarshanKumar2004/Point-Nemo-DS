@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import HeroArt from "@/art/HeroArt";
 import GlideDemo from "@/art/GlideDemo";
 import TrimmerArt from "@/art/TrimmerArt";
+import fullSet from "@/assets/full-set.webp";
 import selfUse from "@/assets/self-use.webp";
-import { COLOURS, COMPARED, LAUNCH, PRODUCT_PATH, REGULAR, SETS, STEPS, TRIMMER, money } from "@/data/trimmer";
+import { COLOURS, COMPARED, LAUNCH, PRODUCT_PATH, REGULAR, SETS, STEPS, TRIMMER, money, setById } from "@/data/trimmer";
 
 /** Three months of average growth, and what is left of it after each kind of trim. */
 function Growth() {
@@ -104,12 +105,18 @@ export default function Home() {
           <div>
             <h2>Keep growing it.</h2>
             <div className="lineup">{COLOURS.map((c) => <TrimmerArt key={c.id} colour={c.id} title={`The trimmer in ${c.name.toLowerCase()}`} />)}</div>
+            {setById("ritual") && (
+              <figure className="set-pic">
+                <img className="pic" src={fullSet} width="1080" height="1350" loading="lazy" alt="A woman trimming her own hair with everything in The Full Ritual around her: two trimmers, four clips, a zip case and a scrunchie" />
+                <figcaption className="fine">Everything in The Full Ritual, in use.</figcaption>
+              </figure>
+            )}
           </div>
           <div>
             <SetList />
             <Link to={PRODUCT_PATH} className="btn wide">Choose your colors</Link>
             <p className="fine">Struck-out prices are the same {COMPARED}.</p>
-            <p className="fine">Our scene pictures, the woman in them included, are made with AI from photos of the real trimmer. The color pictures are the maker's own.</p>
+            <p className="fine">Our scene pictures, the women in them included, are made with AI from photos of the real products. The color pictures are the maker's own.</p>
           </div>
         </div>
       </section>

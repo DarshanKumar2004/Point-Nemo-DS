@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import BuyBox, { useBuy, useSelection } from "@/components/BuyBox";
+import Extras from "@/components/Extras";
 import Film from "@/components/Film";
 import Gallery from "@/components/Gallery";
+import { SET_PICTURE } from "@/data/gallery";
 import { DOES, DOES_NOT, FAQS, REVIEWS, SPECS, TRIMMER, money } from "@/data/trimmer";
 import { trackViewContent } from "@/lib/pixel";
 
@@ -45,6 +47,12 @@ export default function Product() {
   const button = useRef(null);
   const [show, setShow] = useState(null);
 
+  // Choosing the largest set shows the picture with everything in it.
+  const choose = (id) => {
+    pick.setChoice(id);
+    if (id === "ritual") setShow((s) => ({ at: SET_PICTURE, colour: s?.colour }));
+  };
+
   useEffect(() => {
     document.title = `${TRIMMER.name} | Point Nemo`;
     trackViewContent();
@@ -56,7 +64,7 @@ export default function Product() {
         <div className="wrap product-in">
           {/* The opening picture follows the color, so a color tap brings it back into view. */}
           <Gallery colour={show?.colour ?? "black"} show={show} />
-          <BuyBox pick={pick} buttonRef={button} onColour={(colour) => setShow({ at: 0, colour })} />
+          <BuyBox pick={{ ...pick, setChoice: choose }} buttonRef={button} onColour={(colour) => setShow({ at: 0, colour })} />
         </div>
       </section>
 
@@ -70,6 +78,8 @@ export default function Product() {
           <Film />
         </div>
       </section>
+
+      <Extras pick={pick} />
 
       <Reviews />
 
@@ -93,7 +103,7 @@ export default function Product() {
             {SPECS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
           <p className="fine after-specs">
-            Our scene pictures and the short film, the woman in them included, are made with AI from photos of the real trimmer. The plain color pictures and the dark close-ups are the maker's own, enlarged and sharpened.
+            Our scene pictures and the short film, the women in them included, are made with AI from photos of the real products. The plain color pictures and the dark close-ups are the makers' own, cut out, enlarged or sharpened.
           </p>
         </div>
       </section>
