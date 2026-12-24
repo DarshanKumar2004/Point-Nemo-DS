@@ -5,15 +5,15 @@ export const POLICIES = {
       "Everything you need to know about how, when and where your Point Nemo order ships.",
     sections: [
       {
-        heading: "Fulfilment",
+        heading: "Packing",
         body: [
-          "Orders are fulfilled as soon as they're placed, and we email your tracking link once the carrier scans it.",
+          "Orders take 1 to 3 days to pack. We email your tracking link once the carrier scans the parcel.",
         ],
       },
       {
         heading: "Delivery times",
         body: [
-          "Free standard shipping is tracked and delivers in as quick as 8 days (8-15 days). Express shipping ($7.99, chosen at checkout) delivers in as quick as 5 days (5-8 days). Remote regions can take slightly longer.",
+          "Free standard shipping is tracked and takes 7 to 15 days after packing, so 8 to 18 days in all. Express shipping ($7.99, chosen at checkout) takes 5 to 8 days after packing, so 6 to 11 days in all. These times are for addresses in the United States. Other countries can take longer.",
           "Delivery dates shown on the site are estimates based on these carrier times.",
         ],
       },
@@ -33,7 +33,7 @@ export const POLICIES = {
       {
         heading: "Address changes",
         body: [
-          "Need to change your delivery address? Orders are fulfilled as soon as they're placed, so contact us straight away and we'll do our best. Once a parcel is with the carrier, the change has to be made through them.",
+          "Need to change your delivery address? Orders are packed quickly, so contact us straight away and we'll do our best. Once a parcel is with the carrier, the change has to be made through them.",
         ],
       },
     ],
@@ -76,7 +76,7 @@ export const POLICIES = {
       {
         heading: "Information we collect",
         body: [
-          "When you place an order we collect the details needed to fulfil it: your name, email address, delivery address, phone number and order contents.",
+          "When you place an order we collect the details needed to fulfill it: your name, email address, delivery address, phone number and order contents.",
           "Payment details are entered on our Secure Checkout page and processed by the payment provider. We never see or store your full card number.",
         ],
       },
@@ -90,7 +90,7 @@ export const POLICIES = {
       {
         heading: "Sharing",
         body: [
-          "We share only what is necessary with the parties that fulfil your order: our payment provider, our fulfilment partners and the delivery carrier.",
+          "We share only what is necessary with the parties that fulfill your order: our payment provider, our fulfillment partners and the delivery carrier.",
           "We do not sell your personal information.",
         ],
       },
@@ -133,7 +133,7 @@ export const POLICIES = {
       {
         heading: "Product information",
         body: [
-          "We describe products as accurately as we can, including what ships in the box. Colours can render slightly differently depending on your screen.",
+          "We describe products as accurately as we can, including what ships in the box. Colors can render slightly differently depending on your screen.",
         ],
       },
       {

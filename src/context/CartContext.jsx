@@ -128,7 +128,10 @@ export function CartProvider({ children }) {
         window.location.assign(warm);
         return true;
       }
-      window.location.href = await apiCheckout();
+      const url = await apiCheckout();
+      // Only the preview's stand-in cart returns no address: it opens its own checkout picture.
+      if (!url) return null;
+      window.location.href = url;
       return true;
     }, { reread: true });
     // Leaving for Wix: keep "Opening secure checkout…" on screen. Reset only if it failed, or if the

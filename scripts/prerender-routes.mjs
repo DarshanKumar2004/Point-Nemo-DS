@@ -8,15 +8,11 @@ const SITE = 'https://pointnemo.store';
 const DIST = 'dist';
 
 const ROUTES = [
-  { path: '/', title: 'AI Voice Sticker Printer for Kids | Point Nemo' },
-  {
-    path: '/ai-voice-sticker-printer',
-    title: 'AI Voice Sticker Printer for Kids | Point Nemo',
-  },
+  { path: '/', title: 'Cordless Split End Trimmer | Point Nemo' },
   {
     path: '/about',
     title: 'About Point Nemo',
-    description: 'Point Nemo is a small online shop, starting with the AI Voice Sticker Printer for kids.',
+    description: 'Point Nemo is a very small online shop that sells one thing at a time.',
   },
   {
     path: '/contact',
@@ -24,11 +20,12 @@ const ROUTES = [
     description: 'Questions about an order, shipping or a return? Send Point Nemo a message and we reply within one business day.',
   },
   { path: '/policies/shipping', title: 'Shipping | Point Nemo', description: 'Free tracked shipping on every Point Nemo order: delivery times and tracking.' },
-  { path: '/policies/guarantee', title: '30-day money-back guarantee | Point Nemo', description: 'Not happy? Send your Point Nemo order back within 30 days of delivery and we refund you.' },
+  { path: '/policies/guarantee', title: '30-day money-back guarantee | Point Nemo', description: 'Not happy? Tell us within 30 days of delivery and we refund you. Nothing to post back.' },
   { path: '/policies/privacy', title: 'Privacy | Point Nemo', description: 'What Point Nemo collects, why, and how to ask for it to be deleted.' },
   { path: '/policies/terms', title: 'Terms of service | Point Nemo', description: 'The terms that apply to orders on pointnemo.store.' },
   { path: '/thank-you', title: 'Thank you | Point Nemo', noindex: true },
-  { path: '/new', title: 'Point Nemo | Draft preview', noindex: true },
+  // Old printer addresses open the front page, and stay out of search results.
+  { path: '/ai-voice-sticker-printer', title: 'Point Nemo', noindex: true },
 ];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

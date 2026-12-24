@@ -1,40 +1,71 @@
-import { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
-import AnnouncementBar from "@/components/AnnouncementBar";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import { useEffect } from "react";
+import { Link, Outlet, useNavigate } from "react-router-dom";
+import { useCart } from "@/context/CartContext";
 import CartDrawer from "@/components/CartDrawer";
-import { StringLights } from "@/components/holiday/Festive";
+import Wordmark from "@/components/Wordmark";
+import { Bag } from "@/components/Icons";
+import { PREVIEW } from "@/data/trimmer";
+
+function CartButton() {
+  const { itemCount, setIsOpen } = useCart();
+  return (
+    <button type="button" className="icon-btn" onClick={() => setIsOpen(true)} aria-label={`Open cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`}>
+      <Bag />
+      {itemCount > 0 && <span className="count">{itemCount}</span>}
+    </button>
+  );
+}
+
+function PreviewBar() {
+  const go = useNavigate();
+  const { setIsOpen } = useCart();
+  useEffect(() => {
+    const open = () => { setIsOpen(false); go("/checkout-mockup"); };
+    window.addEventListener("preview-checkout", open);
+    return () => window.removeEventListener("preview-checkout", open);
+  }, [go, setIsOpen]);
+  return (
+    <div className="preview-bar">
+      <span>Preview. Nothing here is for sale yet.</span>
+      <span className="preview-links">
+        <button type="button" onClick={() => go("/")}>Site</button>
+        <button type="button" onClick={() => go("/checkout-mockup")}>Checkout</button>
+      </span>
+    </div>
+  );
+}
 
 export default function Layout() {
-  // On phones the announcement ribbon folds away once the shopper scrolls, so the sticky top bar
-  // shrinks from ~97px to ~64px (matters most in the Facebook/Instagram in-app browser).
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
-    <div className="flex min-h-screen flex-col bg-cream">
-      <div className="sticky top-0 z-40">
-        <div className={`overflow-hidden transition-[max-height] duration-300 sm:max-h-none ${scrolled ? "max-h-0" : "max-h-9"}`}>
-          <AnnouncementBar />
+    <>
+      <a className="skip" href="#main">Skip to content</a>
+      {PREVIEW && <PreviewBar />}
+      <header className="top">
+        <div className="wrap top-in">
+          <Wordmark />
+          <nav aria-label="Main">
+            <Link to="/#how">How it works</Link>
+            <Link to="/#questions">Questions</Link>
+          </nav>
+          <CartButton />
         </div>
-        <div className="relative">
-          <Header />
-          <div className="absolute inset-x-0 top-full">
-            <StringLights />
-          </div>
+      </header>
+      <main id="main"><Outlet /></main>
+      <footer className="foot">
+        <div className="wrap foot-in">
+          <p className="wordmark">Point Nemo</p>
+          <ul>
+            <li><Link to="/contact">Contact</Link></li>
+            <li><Link to="/policies/shipping">Shipping</Link></li>
+            <li><Link to="/policies/guarantee">Refunds</Link></li>
+            <li><Link to="/policies/privacy">Privacy</Link></li>
+            <li><Link to="/policies/terms">Terms</Link></li>
+            <li><Link to="/about">About</Link></li>
+          </ul>
+          <p className="fine">© {new Date().getFullYear()} Point Nemo</p>
         </div>
-      </div>
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <Footer />
+      </footer>
       <CartDrawer />
-    </div>
+    </>
   );
 }

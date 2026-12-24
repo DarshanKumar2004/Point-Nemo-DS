@@ -139,12 +139,12 @@ async function createCheckoutUrl(cart) {
     body: {
       ecomCheckout: { checkoutId: cart.id },
       // Buyers come back to our own thank-you page, which records the purchase for ad tracking.
-      // "Edit" on the checkout's order summary returns to our printer page with the cart drawer open,
+      // "Edit" on the checkout's order summary returns to our front page with the cart drawer open,
       // instead of Wix's own (unbranded) cart page.
       callbacks: {
         postFlowUrl: window.location.href,
         thankYouPageUrl: `${window.location.origin}${import.meta.env.BASE_URL}thank-you`,
-        cartPageUrl: `${window.location.origin}${import.meta.env.BASE_URL}ai-voice-sticker-printer?cart=open`,
+        cartPageUrl: `${window.location.origin}${import.meta.env.BASE_URL}?cart=open`,
       },
     },
   });

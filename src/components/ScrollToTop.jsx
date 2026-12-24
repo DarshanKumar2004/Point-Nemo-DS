@@ -13,7 +13,7 @@ const getHashId = (hash) => {
 };
 
 export default function ScrollToTop() {
-  const { pathname, hash, search } = useLocation();
+  const { pathname, hash } = useLocation();
   const navigationType = useNavigationType();
   const prevPath = useRef(pathname);
   const firstLoad = useRef(true);
@@ -28,11 +28,9 @@ export default function ScrollToTop() {
     const isFirst = firstLoad.current;
     firstLoad.current = false;
     // Back/forward keeps the browser's own scroll position. The one exception is the very first
-    // load with a #hash (an ad or a shared link to /#faq or /ai-voice-sticker-printer#buy): the
+    // load with a #hash (an ad or a shared link to /#questions or /#buy): the
     // browser looks for the target before React has drawn it, so scroll there ourselves.
     if (navigationType === "POP" && !(isFirst && hash)) return;
-    // The review-email link (?review=1#reviews) is scrolled by the reviews section itself, straight to the form.
-    if (isFirst && new URLSearchParams(search).get("review") === "1") return;
 
     if (hash) {
       const id = getHashId(hash);

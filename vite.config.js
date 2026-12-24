@@ -2,12 +2,32 @@ import path from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// BASE_PATH: "/Point-Nemo-ds/" for the github.io project URL (set by the deploy workflow),
+const src = path.resolve(import.meta.dirname, 'src');
+// VITE_PREVIEW=1 builds the look-only version: a stand-in cart and no tracking scripts.
+const preview = process.env.VITE_PREVIEW === '1';
+
+const quietPreview = {
+  name: 'quiet-preview',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: (html) => html
+      .replace(/<!-- Meta Pixel -->[\s\S]*<!-- End Microsoft Clarity -->/, '<meta name="robots" content="noindex" />')
+      .replace(/\s*<link rel="(dns-prefetch|preconnect)" href="https:\/\/(checkout|www\.wixapis|static\.parastorage)[^>]*>/g, ''),
+  },
+};
+
+// BASE_PATH: "/<repo>/" for the github.io project URL (set by the deploy workflow),
 // "/" once a custom domain points at GitHub Pages.
 export default defineConfig({
-  base: process.env.BASE_PATH || '/',
-  plugins: [react()],
+  base: preview ? './' : process.env.BASE_PATH || '/',
+  plugins: [react(), ...(preview ? [quietPreview] : [])],
+  build: preview ? { outDir: 'dist-preview', assetsInlineLimit: 1e8, modulePreload: false } : {},
   resolve: {
-    alias: { '@': path.resolve(import.meta.dirname, 'src') },
+    alias: [
+      ...(preview
+        ? [{ find: /^@\/rest\/wix-(store-cart|client)$/, replacement: `${src}/preview/mock-cart.js` }]
+        : []),
+      { find: '@', replacement: src },
+    ],
   },
 });
