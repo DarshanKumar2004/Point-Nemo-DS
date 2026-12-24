@@ -1,29 +1,34 @@
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { trackAddToCart } from "@/lib/pixel";
-import { COLOURS, DELIVERY, PREVIEW, REVIEWS, SETS, TRIMMER, addOns, arrival, launchOffer, money, setById } from "@/data/trimmer";
+import PieceArt from "@/art/PieceArt";
+import Swatches from "@/components/Swatches";
+import { COLOURS, COMPARED, DELIVERY, REVIEWS, SETS, TRIMMER, addOns, arrival, cartId, cartVariant, matching, money, piecePrice, setById } from "@/data/trimmer";
 
-/** What the shopper has picked: a set, a color for each trimmer in it, and any extras. */
+/** What the shopper has picked: a set, a color for every piece in it, and any extras. */
 export function useSelection(first) {
   const [choice, setChoice] = useState(setById(first) ? first : "everyday");
   const [colours, setColours] = useState(["black", "red"]);
+  const [own, setOwn] = useState({});
   const [ticked, setTicked] = useState([]);
   const set = setById(choice);
-  // The Full Ritual already holds the clips.
-  const extras = set.extras ? [] : addOns.filter((a) => ticked.includes(a.id));
+  const extras = addOns.filter((p) => ticked.includes(p.id) && !set.items.includes(p));
   return {
     set,
     setChoice,
     colours,
     setColourAt: (i, id) => setColours((cs) => cs.map((c, n) => (n === i ? id : c))),
+    // A piece follows the first trimmer until the shopper picks its color.
+    colourOf: (p) => own[p.id] ?? matching(p, colours[0]),
+    setColourOf: (p, id) => setOwn((o) => ({ ...o, [p.id]: id })),
     extras,
     toggleExtra: (id) => setTicked((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id])),
-    total: extras.reduce((n, a) => n + Number(a.price), set.price),
+    total: extras.reduce((n, p) => n + piecePrice(p, set.trimmers), set.price),
   };
 }
 
-/** Add the selection to the Wix cart: one line per color, then the extras. */
-export function useBuy({ set, colours, extras, total }) {
+/** Add the selection to the Wix cart. Every piece is its own line in its own color. */
+export function useBuy({ set, colours, colourOf, extras, total }) {
   const { addToCart, loading } = useCart();
   const [adding, setAdding] = useState(false);
   const buy = async () => {
@@ -32,12 +37,10 @@ export function useBuy({ set, colours, extras, total }) {
     try {
       const counts = new Map();
       colours.slice(0, set.trimmers).forEach((id) => counts.set(id, (counts.get(id) || 0) + 1));
-      const items = [...counts].map(([id, n]) => [TRIMMER.wixId, COLOURS.find((c) => c.id === id)?.variantId, n]);
-      [set.extras, ...extras].filter(Boolean).forEach((a) => items.push([a.wixId || a.id, a.variantId, 1]));
-      for (const [product, variant, n] of items) {
-        // null means Wix refused it and the cart is already showing why.
-        if ((await addToCart(product, variant || undefined, n)) === null) return;
-      }
+      const items = [...counts].map(([id, quantity]) => ({ product: TRIMMER.wixId, variant: cartVariant(COLOURS.find((c) => c.id === id)), quantity }));
+      [...set.items, ...extras].forEach((p) => items.push({ product: cartId(p), variant: cartVariant(p.colours.find((c) => c.id === colourOf(p))) }));
+      // null means Wix refused it and the cart is already showing why.
+      if ((await addToCart(items)) === null) return;
       trackAddToCart(set.trimmers, total);
     } finally {
       setAdding(false);
@@ -46,19 +49,42 @@ export function useBuy({ set, colours, extras, total }) {
   return { buy, busy: loading || adding };
 }
 
-function Swatches({ value, onPick, name, label }) {
+/**
+ * Colors for everything in the set. One trimmer has a single row. A larger set shows its pieces side
+ * by side, each in its color, and the row below changes the one that is picked: the height stays the
+ * same however many pieces there are, so the price and button stay on the first screen.
+ */
+function Colours({ set, colours, setColourAt, colourOf, setColourOf, onColour }) {
+  const [at, setAt] = useState("t0");
+  const slots = [
+    ...colours.slice(0, set.trimmers).map((value, i) => ({
+      id: `t${i}`, art: "trimmer", options: COLOURS, value,
+      label: set.trimmers > 1 ? `Trimmer ${i + 1}` : "Color",
+      pick: (id) => { setColourAt(i, id); onColour?.(id); },
+    })),
+    ...set.items.filter((p) => p.colours.length).map((p) => ({
+      id: p.id, art: p.id, options: p.colours, value: colourOf(p), label: p.short, sample: p.sample, pick: (id) => setColourOf(p, id),
+    })),
+  ].filter((s) => s.options.length);
+  const now = slots.find((s) => s.id === at) ?? slots[0];
+  if (!now) return null;
   return (
-    <fieldset className="swatches">
-      <legend>{label}: <strong>{COLOURS.find((c) => c.id === value)?.name}</strong></legend>
-      <div>
-        {COLOURS.map((c) => (
-          <label key={c.id} title={c.name}>
-            <input type="radio" name={name} value={c.id} checked={c.id === value} onChange={() => onPick(c.id)} aria-label={c.name} />
-            <span style={{ background: c.swatch }} />
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <div className="colours">
+      {slots.length > 1 && (
+        <div className="slots" role="group" aria-label="Pick a piece to change its color">
+          {slots.map((s) => {
+            const colour = s.options.find((c) => c.id === s.value);
+            return (
+              <button type="button" key={s.id} aria-pressed={s === now} aria-label={`${s.label}, ${colour.name}`} onClick={() => setAt(s.id)}>
+                <PieceArt kind={s.art} colour={colour.swatch} />
+                <span>{s.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <Swatches name={`colour-${now.id}`} label={now.label} quiet={slots.length > 1} options={now.options} value={now.value} onPick={now.pick} sample={now.sample} />
+    </div>
   );
 }
 
@@ -86,23 +112,25 @@ function Sets({ set, setChoice }) {
   );
 }
 
-/** Small extras, added with a tick. Nothing is ticked for the shopper. */
-function AddOns({ set, extras, toggleExtra }) {
-  if (set.extras) return null;
-  return addOns.map((a) => (
-    <label className="addon" key={a.id}>
-      <input type="checkbox" checked={extras.includes(a)} onChange={() => toggleExtra(a.id)} />
-      {a.photo && <img src={a.photo} alt="" />}
-      <span><strong>Add {a.name}</strong><small>{a.line}</small>{PREVIEW && <span className="tag">Not confirmed yet</span>}</span>
-      <strong>+{money(a.price)}</strong>
-    </label>
+/** Pieces that aren't in the picked set, added with a tick. Nothing is ticked for the shopper. */
+function AddOns({ set, extras, toggleExtra, colourOf, setColourOf }) {
+  return addOns.filter((p) => !set.items.includes(p)).map((p) => (
+    <div className="addon" key={p.id}>
+      <label>
+        <input type="checkbox" checked={extras.includes(p)} onChange={() => toggleExtra(p.id)} />
+        <span><strong>Add {/^\d/.test(p.name) ? p.name : `a ${p.name.toLowerCase()}`}</strong><small>{p.line}</small></span>
+        <strong>+{money(piecePrice(p, set.trimmers))}</strong>
+      </label>
+      {extras.includes(p) && p.colours.length > 0 && (
+        <Swatches name={`extra-${p.id}`} label="Color" options={p.colours} value={colourOf(p)} onPick={(id) => setColourOf(p, id)} sample={p.sample} />
+      )}
+    </div>
   ));
 }
 
 export default function BuyBox({ pick, onColour, buttonRef }) {
   const { buy, busy } = useBuy(pick);
-  const { set, colours, setColourAt, total } = pick;
-  const launch = launchOffer();
+  const { set, total } = pick;
   return (
     <div className="buy">
       <div className="buy-head">
@@ -110,16 +138,17 @@ export default function BuyBox({ pick, onColour, buttonRef }) {
         <Trust />
         <p className="price">
           <strong>{money(set.price)}</strong>
-          {set.save > 0 && !set.extras && <s><span className="sr">Bought one at a time: </span>{money(set.apart)}</s>}
-          {set.save > 0 && <em>Save {money(set.save)}{set.extras ? " on the trimmers" : ""}</em>}
-          {set.save === 0 && launch && <span>until {launch.until}, then {money(launch.laterPrice)}</span>}
+          {set.off > 0 && <><s><span className="sr">Compared with </span>{money(set.apart)}</s><em>{set.off}% less</em></>}
         </p>
+        {set.off > 0 && (
+          <p className="against">
+            {set.trimmers === 1 ? "than the regular price. This is our launch price." : `than ${COMPARED}`}
+          </p>
+        )}
       </div>
       <Sets {...pick} />
-      {SETS.length > 1 && <p className="in-set">{set.line}.{PREVIEW && set.proposal && <> <span className="tag">Proposal, not confirmed</span></>}</p>}
-      {COLOURS.length > 1 && Array.from({ length: set.trimmers }, (_, i) => (
-        <Swatches key={i} name={`c${i}`} label={set.trimmers > 1 ? `Color ${i + 1}` : "Color"} value={colours[i]} onPick={(id) => { setColourAt(i, id); onColour?.(id); }} />
-      ))}
+      {SETS.length > 1 && <p className="in-set">{set.line}.</p>}
+      <Colours {...pick} onColour={onColour} />
       <button type="button" className="btn wide" ref={buttonRef} onClick={buy} disabled={busy}>
         {busy ? "Adding…" : `Add to cart, ${money(total)}`}
       </button>

@@ -1,30 +1,29 @@
 // Stand-in for the Wix cart, used only by the preview build (see vite.config.js). It answers in the
 // same shape as src/rest/wix-store-cart.js and applies the planned set prices, so the drawer
 // shows what Wix would charge once the matching discount rules exist. It never contacts Wix.
-import { ADD_ONS, OFFERS, TRIMMER, trimmersPrice } from "@/data/trimmer";
+import { TRIMMER, pieceByCartId, piecePrice, trimmersPrice } from "@/data/trimmer";
 
 let lines = [];
 const usd = (n) => ({ amount: n.toFixed(2), convertedAmount: n.toFixed(2) });
-const OTHERS = [...ADD_ONS, OFFERS.ritual.extras];
 const wait = () => new Promise((r) => setTimeout(r, 220));
 const cents = (n) => Math.round(n * 100) / 100;
+const mine = (l) => l.product === TRIMMER.wixId;
 
 function totals() {
   const each = Number(TRIMMER.price);
-  const count = lines.filter((l) => l.id.startsWith("t")).reduce((n, l) => n + l.qty, 0);
-  const before = lines.reduce((n, l) => n + l.qty * l.price, 0);
+  const count = lines.filter(mine).reduce((n, l) => n + l.qty, 0);
   const trimmers = trimmersPrice(count);
-  const discount = cents(each * count - trimmers);
-  return { subtotal: cents(before - discount), discount, trimmers, share: count ? trimmers / (each * count) : 1 };
+  const rest = lines.filter((l) => !mine(l)).reduce((n, l) => n + l.qty * piecePrice(pieceByCartId(l.product), count), 0);
+  return { count, subtotal: cents(trimmers + rest), trimmers, share: count ? trimmers / (each * count) : 1 };
 }
 
 function cart() {
-  const { subtotal, share, trimmers } = totals();
+  const { count, subtotal, share, trimmers } = totals();
   // Each trimmer line gets its share, and the last one takes the odd cent, so the lines add up.
-  const last = lines.filter((l) => l.id.startsWith("t")).at(-1);
+  const last = lines.filter(mine).at(-1);
   let rest = trimmers;
   const priced = (l) => {
-    if (!l.id.startsWith("t")) return cents(l.qty * l.price);
+    if (!mine(l)) return cents(l.qty * piecePrice(pieceByCartId(l.product), count));
     const part = l === last ? cents(rest) : cents(l.qty * l.price * share);
     rest -= part;
     return part;
@@ -51,13 +50,15 @@ export async function estimateCurrentCart() {
   const t = totals();
   return { priceSummary: { subtotal: usd(t.subtotal), discount: usd(0) } };
 }
-export async function addToCart(product, variant, qty = 1) {
+export async function addToCart(items) {
   await wait();
-  const other = OTHERS.find((a) => a.id === product);
-  const id = `${other ? "x" : "t"}-${product}-${variant || ""}`;
-  const had = lines.find((l) => l.id === id);
-  if (had) had.qty += qty;
-  else lines.push({ id, product, variant, qty, name: other?.name ?? TRIMMER.name, price: Number(other?.price ?? TRIMMER.price) });
+  for (const { product, variant, quantity = 1 } of items) {
+    const { name, price } = pieceByCartId(product);
+    const id = `${product}-${variant || ""}`;
+    const had = lines.find((l) => l.id === id);
+    if (had) had.qty += quantity;
+    else lines.push({ id, product, variant, qty: quantity, name, price: Number(price) });
+  }
   return cart();
 }
 export async function removeFromCart(id) { await wait(); lines = lines.filter((l) => l.id !== id); return cart(); }

@@ -4,7 +4,7 @@ import HeroArt from "@/art/HeroArt";
 import GlideDemo from "@/art/GlideDemo";
 import TrimmerArt from "@/art/TrimmerArt";
 import selfUse from "@/assets/self-use.webp";
-import { COLOURS, PRODUCT_PATH, PREVIEW, SETS, STEPS, TRIMMER, launchOffer, money } from "@/data/trimmer";
+import { COLOURS, COMPARED, LAUNCH, PRODUCT_PATH, REGULAR, SETS, STEPS, TRIMMER, money } from "@/data/trimmer";
 
 /** Three months of average growth, and what is left of it after each kind of trim. */
 function Growth() {
@@ -34,8 +34,8 @@ function SetList() {
         <li key={s.id}>
           <Link to={`${PRODUCT_PATH}?set=${s.id}`}>
             <span className="set-name">{s.name}</span>
-            <span className="set-line">{s.line}{PREVIEW && s.proposal && <> <span className="tag">Proposal, not confirmed</span></>}</span>
-            <span className="set-price"><strong>{money(s.price)}</strong>{s.save > 0 && !s.extras && <s><span className="sr">Bought one at a time: </span>{money(s.apart)}</s>}</span>
+            <span className="set-line">{s.line}</span>
+            <span className="set-price"><strong>{money(s.price)}</strong>{s.off > 0 && <><s><span className="sr">Compared with </span>{money(s.apart)}</s><em>{s.off}% less</em></>}</span>
           </Link>
         </li>
       ))}
@@ -44,7 +44,6 @@ function SetList() {
 }
 
 export default function Home() {
-  const launch = launchOffer();
   useEffect(() => { document.title = "Point Nemo | Trim the split ends. Keep the length."; }, []);
 
   return (
@@ -60,7 +59,7 @@ export default function Home() {
               <Link to={PRODUCT_PATH} className="btn">Shop the trimmer, {money(TRIMMER.price)}</Link>
               <a href="#try" className="btn btn-line">Try it on a lock of hair</a>
             </div>
-            {launch && <p className="fine">{money(TRIMMER.price)} until {launch.until}, then {money(launch.laterPrice)}. Free shipping.</p>}
+            {LAUNCH && <p className="fine">Launch price. The regular price is {money(REGULAR)}. Free shipping.</p>}
           </div>
         </div>
         <HeroArt colour="black" />
@@ -109,6 +108,7 @@ export default function Home() {
           <div>
             <SetList />
             <Link to={PRODUCT_PATH} className="btn wide">Choose your colors</Link>
+            <p className="fine">Struck-out prices are the same {COMPARED}.</p>
             <p className="fine">Our scene pictures, the woman in them included, are made with AI from photos of the real trimmer. The color pictures are the maker's own.</p>
           </div>
         </div>

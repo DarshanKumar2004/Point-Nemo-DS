@@ -99,9 +99,10 @@ export function CartProvider({ children }) {
   };
 
   // Every cart change invalidates a warmed checkout URL: it was minted for the previous contents.
-  const addToCart = async (id, variantId, qty = 1, extras) =>
+  // items: [{ product, variant, quantity }]
+  const addToCart = async (items) =>
     run(async () => {
-      setCart(await apiAdd(id, variantId, qty, extras));
+      setCart(await apiAdd(items));
       clearWarmCheckout();
       setIsOpen(true);
     });

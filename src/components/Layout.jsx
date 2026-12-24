@@ -26,7 +26,7 @@ function PreviewBar() {
   }, [go, setIsOpen]);
   return (
     <div className="preview-bar">
-      <span>Preview</span>
+      <span>Draft prices</span>
       <span className="preview-links">
         <button type="button" onClick={() => go("/")}>Home</button>
         <button type="button" onClick={() => go(PRODUCT_PATH)}>Product</button>
