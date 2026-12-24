@@ -1,6 +1,6 @@
 import PieceArt from "@/art/PieceArt";
 import Swatches from "@/components/Swatches";
-import fullSet from "@/assets/full-set.webp";
+import { FULL_SET } from "@/data/gallery";
 import { SETS, addOns, money } from "@/data/trimmer";
 
 const inSets = (p) => SETS.filter((s) => s.items.includes(p)).map((s) => s.name).join(" and ");
@@ -10,11 +10,13 @@ export default function Extras({ pick }) {
   if (!addOns.length) return null;
   return (
     <section className="band" id="extras">
-      <div className="wrap split even extras">
-        <figure>
-          <img className="pic" src={fullSet} width="1080" height="1350" loading="lazy" alt="A woman trimming her own long, dark hair, with two clips in it and a scrunchie on her wrist. A zip case, a second trimmer and two more clips are on the table" />
-          <figcaption className="fine">The Full Ritual in use, shown with a black and a pink trimmer, silver white clips and a champagne scrunchie. You pick your own colors.</figcaption>
-        </figure>
+      <div className={`wrap extras${FULL_SET ? " split even" : ""}`}>
+        {FULL_SET && (
+          <figure>
+            <img className="pic" src={FULL_SET.src} width={FULL_SET.width} height={FULL_SET.height} loading="lazy" alt={FULL_SET.alt} />
+            <figcaption className="fine">{FULL_SET.caption}</figcaption>
+          </figure>
+        )}
         <div>
           <h2>What goes with it</h2>
           <ul className="extra-list">

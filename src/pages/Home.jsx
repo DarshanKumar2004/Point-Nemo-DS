@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import HeroArt from "@/art/HeroArt";
 import GlideDemo from "@/art/GlideDemo";
 import TrimmerArt from "@/art/TrimmerArt";
-import fullSet from "@/assets/full-set.webp";
+import { FULL_SET } from "@/data/gallery";
 import selfUse from "@/assets/self-use.webp";
-import { COLOURS, COMPARED, LAUNCH, PRODUCT_PATH, REGULAR, SETS, STEPS, TRIMMER, money, setById } from "@/data/trimmer";
+import { COLOURS, COMPARED, LAUNCH, PRODUCT_PATH, REGULAR, SETS, STEPS, TRIMMER, money } from "@/data/trimmer";
 
 /** Three months of average growth, and what is left of it after each kind of trim. */
 function Growth() {
@@ -105,10 +105,10 @@ export default function Home() {
           <div>
             <h2>Keep growing it.</h2>
             <div className="lineup">{COLOURS.map((c) => <TrimmerArt key={c.id} colour={c.id} title={`The trimmer in ${c.name.toLowerCase()}`} />)}</div>
-            {setById("ritual") && (
+            {FULL_SET && (
               <figure className="set-pic">
-                <img className="pic" src={fullSet} width="1080" height="1350" loading="lazy" alt="A woman trimming her own hair with everything in The Full Ritual around her: two trimmers, four clips, a zip case and a scrunchie" />
-                <figcaption className="fine">Everything in The Full Ritual, in use.</figcaption>
+                <img className="pic" src={FULL_SET.src} width={FULL_SET.width} height={FULL_SET.height} loading="lazy" alt={FULL_SET.alt} />
+                <figcaption className="fine">{FULL_SET.caption}</figcaption>
               </figure>
             )}
           </div>

@@ -4,7 +4,7 @@ import BuyBox, { useBuy, useSelection } from "@/components/BuyBox";
 import Extras from "@/components/Extras";
 import Film from "@/components/Film";
 import Gallery from "@/components/Gallery";
-import { SET_PICTURE } from "@/data/gallery";
+import { FULL_SET, SET_PICTURE } from "@/data/gallery";
 import { DOES, DOES_NOT, FAQS, REVIEWS, SPECS, TRIMMER, money } from "@/data/trimmer";
 import { trackViewContent } from "@/lib/pixel";
 
@@ -50,7 +50,7 @@ export default function Product() {
   // Choosing the largest set shows the picture with everything in it.
   const choose = (id) => {
     pick.setChoice(id);
-    if (id === "ritual") setShow((s) => ({ at: SET_PICTURE, colour: s?.colour }));
+    if (id === "ritual" && FULL_SET) setShow((s) => ({ at: SET_PICTURE, colour: s?.colour }));
   };
 
   useEffect(() => {
