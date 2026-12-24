@@ -185,7 +185,7 @@ export const DOES_NOT = [
 
 export const SPECS = [
   ["Blades", "Stainless steel"],
-  ["Body", "ABS plastic, clear clippings chamber"],
+  ["Body", "Glossy finish, clear clippings chamber"],
   ["Power", "Built-in battery, charges by USB-C"],
   ["Battery life", "3 to 6 hours a charge, as rated by the maker"],
   ["In the box", "The trimmer and a USB charging cable"],

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import BuyBox, { useBuy, useSelection } from "@/components/BuyBox";
+import Film from "@/components/Film";
 import Gallery from "@/components/Gallery";
 import { DOES, DOES_NOT, FAQS, REVIEWS, SPECS, TRIMMER, money } from "@/data/trimmer";
 import { trackViewContent } from "@/lib/pixel";
@@ -59,6 +60,17 @@ export default function Product() {
         </div>
       </section>
 
+      <section className="film-band dark" aria-labelledby="film-title">
+        <div className="film-in">
+          <div className="film-words">
+            <h2 id="film-title">See it up close</h2>
+            <p>The trimmer in hand, its clear chamber and all four colors.</p>
+            <p><Link to="/#how">See how to use it</Link></p>
+          </div>
+          <Film />
+        </div>
+      </section>
+
       <Reviews />
 
       <section className="band petal">
@@ -83,7 +95,6 @@ export default function Product() {
           <p className="fine after-specs">
             Our scene pictures and the short film, the woman in them included, are made with AI from photos of the real trimmer. The plain color pictures and the dark close-ups are the maker's own.
           </p>
-          <p className="after-link"><Link to="/#how">See how to use it</Link></p>
         </div>
       </section>
 

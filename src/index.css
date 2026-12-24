@@ -137,13 +137,14 @@ s { color: var(--soft); font-weight: 400; }
 .preview-bar ~ main .product:has(.slots) .g-rail { --h: clamp(120px, calc(100svh - 540px), 440px); }
 .g-rail::-webkit-scrollbar { display: none; }
 .g-rail > li { flex: none; width: min(82vw, calc(var(--h) * 0.84)); height: var(--h); scroll-snap-align: start; border-radius: var(--r); overflow: hidden; background: var(--petal); }
-.g-rail > li > img, .g-rail video { width: 100%; height: 100%; object-fit: cover; }
-.g-rail video { display: block; object-fit: contain; background: var(--deep); }
+.g-rail > li > img { width: 100%; height: 100%; object-fit: cover; }
 .g-rail .hero-art { position: relative; inset: auto; order: 0; width: 100%; height: 100%; }
 .g-rail .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: none; mask-image: none; }
 .g-rail .hero-tool { height: 86%; left: 42%; top: 9%; }
-.g-lineup { height: 100%; display: flex; align-items: center; justify-content: center; gap: 7%; background: var(--petal); }
-.g-lineup img { height: 74%; width: auto; }
+/* A lit studio wall in the site's black cherry, so the white and the black trimmer both stand out. */
+.studio { background: radial-gradient(ellipse 85% 75% at 50% 45%, #8f2c49, #5a1730 55%, #2e0715); }
+.g-lineup { height: 100%; display: flex; align-items: center; justify-content: center; gap: 4%; }
+.g-lineup img { height: 68%; width: auto; max-width: 20%; object-fit: contain; filter: drop-shadow(0 0 16px #f7d6d944); }
 .g-count { position: absolute; left: calc(var(--gut) + 8px); top: 8px; padding: 2px 9px; border-radius: 3px; background: #2e0715d9; color: #fff; font-size: 0.875rem; font-variant-numeric: tabular-nums; pointer-events: none; }
 .g-thumbs { display: none; }
 @media (min-width: 860px) {
@@ -164,7 +165,6 @@ s { color: var(--soft); font-weight: 400; }
   .buy { gap: 16px; }
 }
 .reviews { display: grid; gap: 22px; margin-top: 28px; }
-.after-link { margin-top: 18px; }
 
 /* the sets, one row each */
 .set-list { border-top: 1px solid #2e071533; }
@@ -179,6 +179,15 @@ s { color: var(--soft); font-weight: 400; }
 .hero-go { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* bands */
+.film-in { display: grid; }
+.film-words { display: grid; gap: 10px; padding: 48px var(--gut) 28px; }
+.film-words a { color: inherit; }
+.film { display: block; width: 100%; height: auto; background: var(--deep); }
+@media (min-width: 900px) {
+  .film-in { grid-template-columns: 1fr auto; align-items: center; gap: 64px; max-width: 1240px; margin-inline: auto; padding: 72px var(--gut); }
+  .film-words { padding: 0; justify-self: end; max-width: 26rem; }
+  .film { width: auto; height: min(78svh, 720px); border-radius: var(--r); }
+}
 .band { padding-block: clamp(60px, 9vw, 116px); }
 .petal { background: var(--petal); }
 .blush { background: var(--blush); }
