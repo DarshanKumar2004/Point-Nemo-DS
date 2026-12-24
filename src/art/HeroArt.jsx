@@ -46,7 +46,7 @@ export default function HeroArt({ colour }) {
   return (
     <div className="hero-art" ref={box}>
       <canvas ref={canvas} aria-hidden="true" />
-      <TrimmerArt colour={colour} fill={0.55} className="hero-tool" title={`Drawing of the ${TRIMMER.name.toLowerCase()} on a lock of dark red hair`} />
+      <TrimmerArt colour={colour} className="hero-tool" title={`The ${colour} ${TRIMMER.name.toLowerCase()} on a drawn lock of dark red hair`} />
     </div>
   );
 }

@@ -165,7 +165,7 @@ export default function GlideDemo({ colour }) {
         <canvas ref={hair} aria-hidden="true" />
         <canvas ref={top} aria-hidden="true" />
         <div className="glide-tool" style={{ left: `${4 + pos * 92}%` }}>
-          <TrimmerArt colour={colour} fill={cut / TIPS} />
+          <TrimmerArt colour={colour} />
         </div>
         <input
           id="glide"
@@ -187,7 +187,7 @@ export default function GlideDemo({ colour }) {
         <div><dt>Length lost</dt><dd>Just the tips</dd></div>
       </dl>
       <p className="fine">
-        A drawing of how it works, not a before and after.{" "}
+        The hair is a drawing that shows how it works, not a before and after.{" "}
         <button type="button" className="link" onClick={reset}>Start over</button>
       </p>
     </div>

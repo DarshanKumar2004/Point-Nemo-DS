@@ -124,7 +124,7 @@ export default function Home() {
       <section className="band">
         <div className="wrap split">
           <div className="spec-pic">
-            <TrimmerArt colour={colour} fill={0.3} title={`Drawing of the trimmer in ${colour}`} />
+            <TrimmerArt colour={colour} title={`The trimmer in ${colour}`} />
           </div>
           <div>
             <h2>The details</h2>

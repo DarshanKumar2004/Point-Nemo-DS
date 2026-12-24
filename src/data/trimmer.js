@@ -15,12 +15,12 @@ export const TRIMMER = {
   // A colour is offered for sale only once its Wix variant id is filled in: without one, the
   // shopper's choice would never reach the order.
   colours: [
-    { id: "black", name: "Black", swatch: "#1D1A1F", variantId: "", sku: "SUHACHH00144-A1" },
-    { id: "red", name: "Red", swatch: "#A80D2B", variantId: "", sku: "SUHACHH00144-A0" },
-    { id: "pink", name: "Pink", swatch: "#EFA9B8", variantId: "", sku: "SUHACHH00144-A3" },
-    { id: "white", name: "White", swatch: "#F7F4F5", variantId: "", sku: "SUHACHH00144-A2" },
+    { id: "black", name: "Black", swatch: "#29282B", variantId: "", sku: "SUHACHH00144-A1" },
+    { id: "red", name: "Red", swatch: "#D0141F", variantId: "", sku: "SUHACHH00144-A0" },
+    { id: "pink", name: "Pink", swatch: "#C99FAD", variantId: "", sku: "SUHACHH00144-A3" },
+    { id: "white", name: "White", swatch: "#F1EFF2", variantId: "", sku: "SUHACHH00144-A2" },
   ],
-  // Real product photos: { src, alt }. While this is empty the drawings stand in for them.
+  // Real product photos: { src, alt }. While this is empty the hero shows a cut-out on drawn hair.
   photos: [],
 };
 
