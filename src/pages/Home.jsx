@@ -5,7 +5,8 @@ import GlideDemo from "@/art/GlideDemo";
 import TrimmerArt from "@/art/TrimmerArt";
 import { FULL_SET } from "@/data/gallery";
 import selfUse from "@/assets/self-use.webp";
-import { COLOURS, COMPARED, LAUNCH, PRODUCT_PATH, REGULAR, SETS, STEPS, TRIMMER, money } from "@/data/trimmer";
+import { COLOURS, LAUNCH, PRODUCT_PATH, REGULAR, SETS, STEPS, TRIMMER, money, pieceById } from "@/data/trimmer";
+import PieceArt from "@/art/PieceArt";
 
 /** Three months of average growth, and what is left of it after each kind of trim. */
 function Growth() {
@@ -35,7 +36,10 @@ function SetList() {
         <li key={s.id}>
           <Link to={`${PRODUCT_PATH}?set=${s.id}`}>
             <span className="set-name">{s.name}</span>
-            <span className="set-line">{s.line}</span>
+            <span className="set-line">
+              {s.line}
+              {s.items.includes(pieceById("case")) && <span className="set-has"><PieceArt kind="case" /> Zip travel case included</span>}
+            </span>
             <span className="set-price"><strong>{money(s.price)}</strong>{s.off > 0 && <><s><span className="sr">Compared with </span>{money(s.apart)}</s><em>{s.off}% off</em></>}</span>
           </Link>
         </li>
@@ -60,7 +64,7 @@ export default function Home() {
               <Link to={PRODUCT_PATH} className="btn">Shop the trimmer, {money(TRIMMER.price)}</Link>
               <a href="#try" className="btn btn-line">Try it on a lock of hair</a>
             </div>
-            {LAUNCH && <p className="fine">Launch price. The regular price is {money(REGULAR)}. Free shipping.</p>}
+            {LAUNCH && <p className="fine">Launch price. It goes up to {money(REGULAR)} after launch. Free shipping.</p>}
           </div>
         </div>
         <HeroArt colour="black" />
@@ -115,7 +119,7 @@ export default function Home() {
           <div>
             <SetList />
             <Link to={PRODUCT_PATH} className="btn wide">Choose your colors</Link>
-            <p className="fine">Struck-out prices are the same {COMPARED}.</p>
+            <p className="fine">Struck-out prices are what the trimmers will cost after launch, {money(REGULAR)} each, plus the case in The Full Ritual.</p>
             <p className="fine">Our scene pictures, the women in them included, are made with AI from photos of the real products. The color pictures are the maker's own.</p>
           </div>
         </div>

@@ -28,11 +28,11 @@ export const PREVIEW = import.meta.env.VITE_PREVIEW === "1";
 export const PRICES = {
   trimmer: "54.99", // The Everyday, today. Must equal the price in Wix.
   trimmerRegular: "69.99", // what The Everyday goes up to
-  twoTrimmers: "87.00", // two together, inside The Duo and The Full Ritual
-  clips: "12.99",
+  twoTrimmers: "86.99", // two together, inside The Duo and The Full Ritual
+  clips: "13.00", // four at 3.25 in Wix, their share of a set; never sold by themselves
   case: "35.99",
   caseInSet: "30.01", // with two trimmers in the cart, which brings The Full Ritual to 139.99
-  scrunchie: "9.99",
+  scrunchie: "9.99", // its share of The Full Ritual; never sold by itself
 };
 
 export const TRIMMER = {
@@ -52,21 +52,23 @@ export const TRIMMER = {
 
 /**
  * The add-ons. None is ever sold without a trimmer: they have no page or button of their own, and
- * the cart lets go of them with the last trimmer. Beside one trimmer each really costs `price`, which
- * is what makes a set's struck-out figure honest. A piece goes live only once it is approved and has a Wix
+ * the cart lets go of them with the last trimmer. The case can be added to any set at `price`. The
+ * clips and scrunchie are `setOnly`: they come in a set and are never offered as an extra, so their
+ * price is only their line in the cart and never counts toward a struck-out figure. A piece goes live only once it is approved and has a Wix
  * product our supplier ships; a color only once it has its own Wix variant. `match` is the color
  * picked for the shopper from their first trimmer, until they choose another.
  *
  * Photos, names and facts are the supplier's own, read on Dec 24, 2026; each color's photo is of that
- * color. The four clips in a picture are one photo repeated, because the clips are sold one by one.
+ * color. The four clips in a picture are one photo repeated: the supplier ships clips one by one, so
+ * `units` of them go in the cart for each set.
  */
 const clips = {
-  id: "clips", name: "4 sectioning clips", short: "Clips", line: "9 cm duckbill clips, plated metal", price: PRICES.clips, wixId: "", approved: false,
+  id: "clips", setOnly: true, units: 4, name: "4 sectioning clips", short: "Clips", line: "9 cm duckbill clips, plated metal", price: PRICES.clips, wixId: "019af9d0-a04f-4408-b6da-29514da4e55b", approved: true,
   title: "Four sectioning clips",
   why: "Clip the rest of your hair out of the way and trim one flat section at a time.",
-  facts: ["Four duckbill clips in one color", "9 cm (3.5 in) long, with a slim tip for picking up a section", "Metal with a plated finish"],
+  facts: ["Four black duckbill clips", "9 cm (3.5 in) long, with a slim tip for picking up a section", "Metal with a plated finish"],
   colours: [
-    { id: "black", name: "Black", swatch: "#29282B", variantId: "", photo: clipsBlack },
+    { id: "black", name: "Black", swatch: "#29282B", variantId: "b9cad39e-a004-4d76-8976-d06f649c818b", photo: clipsBlack },
     { id: "silver", name: "Silver white", swatch: "#D9D9D6", variantId: "", photo: clipsSilver },
     { id: "beige", name: "Beige", swatch: "#E6E4D6", variantId: "", photo: clipsBeige },
     { id: "pink", name: "Pink", swatch: "#F5C1C8", variantId: "", photo: clipsPink },
@@ -75,13 +77,13 @@ const clips = {
   match: { black: "black", red: "rose", pink: "pink", white: "silver" },
 };
 const travelCase = {
-  id: "case", name: "Zip travel case", short: "Case", line: "Two zip layers, in beige", price: PRICES.case, inSet: PRICES.caseInSet, wixId: "6c122fce-648c-48dc-8af3-5e97b4afe2bb", approved: false, colours: [],
+  id: "case", name: "Zip travel case", short: "Case", line: "Two zip layers, in beige", price: PRICES.case, inSet: PRICES.caseInSet, wixId: "6c122fce-648c-48dc-8af3-5e97b4afe2bb", approved: true, colours: [],
   title: "Zip travel case", photo: caseBeige,
-  why: "One place for the set, on the shelf or in a suitcase.",
+  why: "A zip case for your hair tools, on the shelf or in a suitcase.",
   facts: ["Two layers, each with its own zipper", "About 34 cm (13.4 in) long, with a handle on top", "Beige faux leather that wipes clean"],
 };
 const scrunchie = {
-  id: "scrunchie", name: "Satin scrunchie", short: "Scrunchie", line: "Full and soft, in five colors", price: PRICES.scrunchie, wixId: "16790ad2-e535-4940-9e4e-194adffe1717", approved: false,
+  id: "scrunchie", setOnly: true, name: "Satin scrunchie", short: "Scrunchie", line: "Full and soft, in five colors", price: PRICES.scrunchie, wixId: "16790ad2-e535-4940-9e4e-194adffe1717", approved: true,
   title: "Satin scrunchie",
   why: "Ties your hair up loosely once you've finished.",
   facts: ["One full, oversized scrunchie", "Satin fabric with a soft shine", "Made by hand"],
@@ -94,17 +96,18 @@ const scrunchie = {
   ],
   match: { black: "black", red: "wine", pink: "pink", white: "white" },
 };
-const ready = (p) => PREVIEW || (p.approved && Boolean(p.wixId) && (!p.colours.length || p.colours.some((c) => c.variantId)));
-export const PIECES = [clips, travelCase, scrunchie].map((p) => ({ ...p, colours: p.colours.filter((c) => PREVIEW || c.variantId) }));
+const ready = (p) => p.approved && Boolean(p.wixId);
+// Only colors that can really be ordered, in the preview too, so it always matches the store.
+export const PIECES = [clips, travelCase, scrunchie].map((p) => ({ units: 1, ...p, colours: p.colours.filter((c) => c.variantId) }));
 export const pieceById = (id) => PIECES.find((p) => p.id === id);
 export const addOns = PIECES.filter(ready);
 
 /** The photo of a piece in a color. */
 export const photoOf = (p, colour) => p.photo ?? (p.colours.find((c) => c.id === colour) ?? p.colours[0])?.photo;
 
-/** How a product and a color are named in the cart. The preview has no Wix ids for the pieces yet. */
-export const cartId = (p) => p.wixId || p.id;
-export const cartVariant = (c) => c?.variantId || (PREVIEW ? c?.id : undefined);
+/** How a product and a color are named in the cart. */
+export const cartId = (p) => p.wixId;
+export const cartVariant = (c) => c?.variantId;
 /** The color that goes with a trimmer color, or the first one there is. */
 export const matching = (p, trimmerColour) => (p.colours.find((c) => c.id === p.match?.[trimmerColour]) ?? p.colours[0])?.id;
 
@@ -116,15 +119,15 @@ export const matching = (p, trimmerColour) => (p.colours.find((c) => c.id === p.
  *
  * With two trimmers in the cart, the trimmers and the case are discounted and nothing else is. No
  * two Wix rules touch the same item, so a set comes to the same total in the cart and at checkout:
- *   The Duo          87.00 + 12.99                =  99.99
- *   The Full Ritual  87.00 + 12.99 + 30.01 + 9.99 = 139.99
+ *   The Duo          86.99 + 13.00                =  99.99
+ *   The Full Ritual  86.99 + 13.00 + 30.01 + 9.99 = 139.99
  */
 export const OFFERS = {
-  pair: { approved: false, price: PRICES.twoTrimmers },
+  pair: { approved: true, price: PRICES.twoTrimmers },
   // Three or more trimmers, set in the cart: a percentage, so the price each never goes back up.
   // At the regular price of 69.99 this has to be 38.
   more: { from: 3, percentOff: 22 },
-  launch: { approved: false, regular: PRICES.trimmerRegular },
+  launch: { approved: true, regular: PRICES.trimmerRegular },
 };
 const single = Number(TRIMMER.price);
 const round = (n) => Math.round(n * 100) / 100;
@@ -137,33 +140,44 @@ export function trimmersPrice(n) {
   return round(single * n * (1 - OFFERS.more.percentOff / 100));
 }
 
-/** What one of a piece costs beside `n` trimmers. */
+/** What a piece costs beside `n` trimmers. For the clips that is all four. */
 export const piecePrice = (p, n) => Number(pairOn && n > 1 && p.inSet ? p.inSet : p.price);
 
 /** True while today's price is a launch price, below the regular one. */
 export const LAUNCH = (PREVIEW || OFFERS.launch.approved) && single < Number(OFFERS.launch.regular);
 /** The trimmer's regular price. */
 export const REGULAR = LAUNCH ? Number(OFFERS.launch.regular) : single;
-/** What every struck-out price compares with, in words. It always sits beside the price. */
-export const COMPARED = "trimmers and add-ons at regular prices";
 
 /**
  * The sets on sale, smallest first. `items` are the pieces that go in the cart beside the trimmers.
- * `apart` is every piece bought alone at its regular price, and `off` how far below that the set is,
- * rounded down so it never promises more than it saves.
+ * `tag` says under the name what sets it apart. `apart` is what we really sell the same pieces for one
+ * at a time, at regular prices, so the clips and scrunchie count for nothing in it. `against` says that
+ * in words, beside the price. `off` is how far below it the set is, rounded down so it never promises
+ * more than it saves.
  */
 export const SETS = [
-  { id: "everyday", name: "The Everyday", trimmers: 1, items: [], line: "1 trimmer and its USB cable" },
-  { id: "duo", name: "The Duo", trimmers: 2, items: ["clips"], line: "2 trimmers and 4 sectioning clips" },
-  { id: "ritual", name: "The Full Ritual", trimmers: 2, items: ["clips", "case", "scrunchie"], line: "2 trimmers, 4 clips, zip case and scrunchie" },
+  { id: "everyday", name: "The Everyday", trimmers: 1, items: [], tag: "1 trimmer", line: "1 trimmer and its USB cable", against: "the price after launch. This is our launch price." },
+  { id: "duo", name: "The Duo", trimmers: 2, items: ["clips"], tag: "2, with clips", line: "2 trimmers and 4 sectioning clips", against: "two trimmers at the price after launch" },
+  { id: "ritual", name: "The Full Ritual", trimmers: 2, items: ["clips", "case", "scrunchie"], tag: "Case included", line: "2 trimmers, 4 clips, a scrunchie and the zip travel case", against: "two trimmers and the case at prices after launch" },
 ].map((s) => {
   const items = s.items.map((id) => addOns.find((p) => p.id === id));
   if (s.trimmers > 1 && (!pairOn || items.includes(undefined))) return null;
   const price = round(trimmersPrice(s.trimmers) + items.reduce((n, p) => n + piecePrice(p, s.trimmers), 0));
-  const apart = round(REGULAR * s.trimmers + items.reduce((n, p) => n + Number(p.price), 0));
+  const apart = round(REGULAR * s.trimmers + items.reduce((n, p) => n + (p.setOnly ? 0 : Number(p.price)), 0));
   return { ...s, items, price, apart, off: Math.floor((1 - price / apart) * 100) };
 }).filter(Boolean);
 export const setById = (id) => SETS.find((s) => s.id === id);
+
+/**
+ * How many of a piece a cart may hold, a set of clips counting as one. `count(id)` says how many of "trimmer" or a piece it has. The
+ * case needs a trimmer. A set-only piece needs the rest of its set: one for each whole set there is.
+ */
+export function roomFor(p, count) {
+  if (!p.setOnly) return count("trimmer") ? Infinity : 0;
+  return SETS.filter((s) => s.items.includes(p)).reduce((most, s) => Math.max(most, Math.min(
+    Math.floor(count("trimmer") / s.trimmers), ...s.items.filter((q) => !q.setOnly).map((q) => count(q.id)),
+  )), 0);
+}
 export const PRODUCT_PATH = "/split-end-trimmer";
 
 /**
@@ -181,10 +195,12 @@ export const money = (n) => `$${Number(n).toFixed(2)}`;
 
 // Transit times are the supplier's for US addresses; every order also takes 1 to 3 days to pack.
 export const DELIVERY = {
+  // The only countries checkout has a delivery option for.
+  where: "the US, UK, Canada, Australia and New Zealand",
   pack: "1 to 3 days",
   standard: { price: "Free", transit: "7 to 15 days", total: "8 to 18 days" },
   // Priced by country in Wix. No rate or number of days here until each country's is confirmed.
-  faster: "Faster shipping costs extra, calculated at checkout for your country.",
+  faster: "Faster shipping to the US and UK costs extra and shows at checkout.",
 };
 
 /** Arrival window for an order placed today, standard shipping to a US address. */

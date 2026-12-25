@@ -3,7 +3,8 @@ import { useCart } from "@/context/CartContext";
 import { trackAddToCart } from "@/lib/pixel";
 import PieceArt from "@/art/PieceArt";
 import Swatches from "@/components/Swatches";
-import { COLOURS, COMPARED, DELIVERY, REVIEWS, SETS, TRIMMER, addOns, arrival, cartId, cartVariant, matching, money, piecePrice, setById } from "@/data/trimmer";
+import { Check } from "@/components/Icons";
+import { COLOURS, DELIVERY, REVIEWS, SETS, TRIMMER, addOns, arrival, cartId, cartVariant, matching, money, piecePrice, setById } from "@/data/trimmer";
 
 /** What the shopper has picked: a set, a color for every piece in it, and any extras. */
 export function useSelection(first) {
@@ -12,7 +13,7 @@ export function useSelection(first) {
   const [own, setOwn] = useState({});
   const [ticked, setTicked] = useState([]);
   const set = setById(choice);
-  const extras = addOns.filter((p) => ticked.includes(p.id) && !set.items.includes(p));
+  const extras = addOns.filter((p) => !p.setOnly && ticked.includes(p.id) && !set.items.includes(p));
   return {
     set,
     setChoice,
@@ -38,7 +39,7 @@ export function useBuy({ set, colours, colourOf, extras, total }) {
       const counts = new Map();
       colours.slice(0, set.trimmers).forEach((id) => counts.set(id, (counts.get(id) || 0) + 1));
       const items = [...counts].map(([id, quantity]) => ({ product: TRIMMER.wixId, variant: cartVariant(COLOURS.find((c) => c.id === id)), quantity }));
-      [...set.items, ...extras].forEach((p) => items.push({ product: cartId(p), variant: cartVariant(p.colours.find((c) => c.id === colourOf(p))) }));
+      [...set.items, ...extras].forEach((p) => items.push({ product: cartId(p), variant: cartVariant(p.colours.find((c) => c.id === colourOf(p))), quantity: p.units }));
       // null means Wix refused it and the cart is already showing why.
       if ((await addToCart(items)) === null) return;
       trackAddToCart(set.trimmers, total);
@@ -62,10 +63,12 @@ function Colours({ set, colours, setColourAt, colourOf, setColourOf, onColour })
       label: set.trimmers > 1 ? `Trimmer ${i + 1}` : "Color",
       pick: (id) => { setColourAt(i, id); onColour?.(id); },
     })),
-    ...set.items.filter((p) => p.colours.length).map((p) => ({
+    ...set.items.filter((p) => p.colours.length > 1).map((p) => ({
       id: p.id, art: p.id, options: p.colours, value: colourOf(p), label: p.short, pick: (id) => setColourOf(p, id),
     })),
   ].filter((s) => s.options.length);
+  // A piece that comes in one color is shown with the rest, but there is nothing to pick.
+  const plain = set.items.filter((p) => p.colours.length < 2);
   const now = slots.find((s) => s.id === at) ?? slots[0];
   if (!now) return null;
   return (
@@ -81,6 +84,9 @@ function Colours({ set, colours, setColourAt, colourOf, setColourOf, onColour })
               </button>
             );
           })}
+          {plain.map((p) => (
+            <p key={p.id}><PieceArt kind={p.id} /><span>{p.short}</span><span className="sr"> included</span></p>
+          ))}
         </div>
       )}
       <Swatches name={`colour-${now.id}`} label={now.label} quiet={slots.length > 1} options={now.options} value={now.value} onPick={now.pick} />
@@ -106,15 +112,29 @@ function Sets({ set, setChoice }) {
           <input type="radio" name="set" className="sr" checked={s.id === set.id} onChange={() => setChoice(s.id)} />
           <strong>{s.name}</strong>
           <span>{money(s.price)}</span>
+          <small>{s.tag}</small>
         </label>
       ))}
     </fieldset>
   );
 }
 
-/** Pieces that aren't in the picked set, added with a tick. Nothing is ticked for the shopper. */
-function AddOns({ set, extras, toggleExtra, colourOf, setColourOf }) {
-  return addOns.filter((p) => !set.items.includes(p)).map((p) => (
+/**
+ * What can be added to the picked set with a tick, or that it's already in there. Nothing is ticked for
+ * the shopper, and the pieces that only come in a set are never offered here.
+ */
+function AddOns({ set, setChoice, extras, toggleExtra, colourOf, setColourOf }) {
+  const full = SETS.at(-1);
+  return addOns.filter((p) => !p.setOnly).map((p) => (set.items.includes(p) ? (
+    <div className="addon has" key={p.id}>
+      <p>
+        <Check />
+        <PieceArt kind={p.id} colour={colourOf(p)} />
+        <span><strong>{p.name}</strong><small>Comes with {set.name}</small></span>
+        <strong>Included</strong>
+      </p>
+    </div>
+  ) : (
     <div className="addon" key={p.id}>
       <label>
         <input type="checkbox" checked={extras.includes(p)} onChange={() => toggleExtra(p.id)} />
@@ -125,8 +145,11 @@ function AddOns({ set, extras, toggleExtra, colourOf, setColourOf }) {
       {extras.includes(p) && p.colours.length > 0 && (
         <Swatches name={`extra-${p.id}`} label="Color" quiet options={p.colours} value={colourOf(p)} onPick={(id) => setColourOf(p, id)} />
       )}
+      {set.trimmers > 1 && full.items.includes(p) && (
+        <p className="addon-tip">{full.name} includes the case and a scrunchie. <button type="button" className="link" onClick={() => setChoice(full.id)}>See it for {money(full.price)}</button></p>
+      )}
     </div>
-  ));
+  )));
 }
 
 export default function BuyBox({ pick, onColour, buttonRef }) {
@@ -142,9 +165,7 @@ export default function BuyBox({ pick, onColour, buttonRef }) {
           {set.off > 0 && <><s><span className="sr">Compared with </span>{money(set.apart)}</s><em>{set.off}% off</em></>}
         </p>
         {set.off > 0 && (
-          <p className="against">
-            {set.trimmers === 1 ? "the regular price. This is our launch price." : COMPARED}
-          </p>
+          <p className="against">{set.against}</p>
         )}
       </div>
       <Sets {...pick} />
@@ -156,7 +177,7 @@ export default function BuyBox({ pick, onColour, buttonRef }) {
       <AddOns {...pick} />
       {addOns.length > 0 && <p className="see-extras"><a href="#extras">See the {addOns.map((p) => p.short.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " and $1")} up close</a></p>}
       <ul className="promise" id="promise">
-        <li><strong>Free shipping.</strong> Order today and it reaches a US address {arrival()}. {DELIVERY.faster}</li>
+        <li><strong>Free shipping</strong> to {DELIVERY.where}. A US order placed today should arrive {arrival()}. {DELIVERY.faster}</li>
         <li><strong>30 days to change your mind.</strong> We refund you, and you don't post anything back.</li>
       </ul>
     </div>

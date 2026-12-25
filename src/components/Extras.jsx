@@ -29,7 +29,7 @@ export default function Extras({ pick }) {
                 </div>
                 <ul className="extra-facts">{p.facts.map((f) => <li key={f}>{f}</li>)}</ul>
                 {p.colours.length > 1 && <Swatches name={`extras-${p.id}`} label="Color" quiet options={p.colours} value={pick.colourOf(p)} onPick={(id) => pick.setColourOf(p, id)} />}
-                <p className="fine">{inSets(p) && `Part of ${inSets(p)}, or `}{money(p.price)} added to one trimmer.</p>
+                <p className="fine">{p.setOnly ? `Comes with ${inSets(p)}. Not sold separately.` : `${inSets(p) ? `Included in ${inSets(p)}, or ` : ""}${money(p.price)} added to one trimmer.`}</p>
               </li>
             ))}
           </ul>

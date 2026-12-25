@@ -24,9 +24,9 @@ export const FULL_SET = setById("ritual") ? {
   src: fullSet,
   width: 874,
   height: 1040,
-  label: "The Full Ritual, in use",
+  label: "The Full Ritual, case included",
   alt: "A woman at a table trimming the ends of her long, dark hair with the black trimmer, a clip on each side of her hair. On the table are a pink trimmer, two more clips, a scrunchie and the zip case",
-  caption: "The Full Ritual in use. This picture is made with AI, so sizes and shades can differ from the real pieces. You pick your own colors.",
+  caption: "The Full Ritual in use. This picture is made with AI, so sizes and shades can differ from the real pieces. The clips you get are black, and you pick the colors of the trimmers and scrunchie.",
 } : null;
 
 export const GALLERY = [

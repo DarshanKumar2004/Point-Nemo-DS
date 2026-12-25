@@ -8,12 +8,14 @@ const usd = (n) => ({ amount: n.toFixed(2), convertedAmount: n.toFixed(2) });
 const wait = () => new Promise((r) => setTimeout(r, 220));
 const cents = (n) => Math.round(n * 100) / 100;
 const mine = (l) => l.product === TRIMMER.wixId;
+/** What a piece's line comes to beside `count` trimmers. A set of clips is priced as one. */
+const lineOf = (l, count) => { const p = pieceByCartId(l.product); return (l.qty / p.units) * piecePrice(p, count); };
 
 function totals() {
   const each = Number(TRIMMER.price);
   const count = lines.filter(mine).reduce((n, l) => n + l.qty, 0);
   const trimmers = trimmersPrice(count);
-  const rest = lines.filter((l) => !mine(l)).reduce((n, l) => n + l.qty * piecePrice(pieceByCartId(l.product), count), 0);
+  const rest = lines.filter((l) => !mine(l)).reduce((n, l) => n + lineOf(l, count), 0);
   return { count, subtotal: cents(trimmers + rest), trimmers, share: count ? trimmers / (each * count) : 1 };
 }
 
@@ -23,7 +25,7 @@ function cart() {
   const last = lines.filter(mine).at(-1);
   let rest = trimmers;
   const priced = (l) => {
-    if (!mine(l)) return cents(l.qty * piecePrice(pieceByCartId(l.product), count));
+    if (!mine(l)) return cents(lineOf(l, count));
     const part = l === last ? cents(rest) : cents(l.qty * l.price * share);
     rest -= part;
     return part;

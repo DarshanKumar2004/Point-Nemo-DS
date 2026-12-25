@@ -11,3 +11,6 @@ export const Lock = () => (
 export const Enlarge = () => (
   <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" {...line}><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21M10.5 7.8v5.4M7.8 10.5h5.4" /></svg>
 );
+export const Check = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" {...line} strokeWidth="2.6"><path d="M4.5 12.5 10 18 19.5 7" /></svg>
+);
