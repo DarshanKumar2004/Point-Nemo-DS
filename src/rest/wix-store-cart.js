@@ -26,67 +26,38 @@ const STORES_APP_ID = "215238eb-22a5-4c36-9e7b-e7c08025e04e";
  */
 
 /**
- * Add a product to the visitor's current cart.
- *
- * For products with options (variants), pass the chosen variantId — resolve it from
- * product.variantsInfo.variants (from getProductBySlug) by matching the buyer's selected
- * option choices to variant.choices[].optionChoiceIds.
- *
- * For products with modifiers:
- *   - TEXT_CHOICES: pass modifierChoices: { [modifier.key]: choiceKey }
- *   - FREE_TEXT: pass customTextFields: { [modifier.freeTextSettings.key]: userInput }
- *   Mandatory modifiers (modifier.mandatory === true) MUST be included.
+ * Add products to the visitor's current cart, all in one request: a set goes in whole or not at all.
  *
  * Throws on out-of-stock so the buyer can't reach checkout with an unbuyable line.
  * Full catalogReference reference: https://dev.wix.com/docs/api-reference/business-solutions/stores/catalog-v3/e-commerce-integration.md
  *
- * A pre-order variant (inventoryStatus.preorderEnabled, out of stock) is added with `preorder: true`;
- * a recurring subscription plan with its `subscriptionOptionId` (omit it for a one-time purchase).
- * The two may coexist.
- *
- * @param {string} catalogItemId    Product GUID (product.id).
- * @param {string} [variantId]      variantsInfo.variants[].id — required for products with variants.
- * @param {number} [quantity]
- * @param {{ modifierChoices?: Record<string,string>, customTextFields?: Record<string,string>,
- *           subscriptionOptionId?: string, preorder?: boolean }} [extras]
+ * @param {{ product: string, variant?: string, quantity?: number }[]} items
+ *   product: Product GUID. variant: variantsInfo.variants[].id, required for products with options.
  * @returns {Promise<object>} Updated cart.
  */
-export async function addToCart(catalogItemId, variantId, quantity = 1, { modifierChoices, customTextFields, subscriptionOptionId, preorder } = {}) {
-  const catalogReferenceOptions = {};
-  if (variantId) catalogReferenceOptions.variantId = variantId;
-  if (modifierChoices && Object.keys(modifierChoices).length) catalogReferenceOptions.options = modifierChoices;
-  if (customTextFields && Object.keys(customTextFields).length) catalogReferenceOptions.customTextFields = customTextFields;
-  if (subscriptionOptionId) catalogReferenceOptions.subscriptionOptionId = subscriptionOptionId;
-  if (preorder) catalogReferenceOptions.preOrderRequested = true;
-
-  const catalogReference = { appId: STORES_APP_ID, catalogItemId };
-  if (Object.keys(catalogReferenceOptions).length) catalogReference.options = catalogReferenceOptions;
+export async function addToCart(items) {
   const res = await wixApiRequest("/ecom/v2/carts/current/add-line-items", {
     method: "POST",
-    body: { catalogItems: [{ catalogReference, quantity }] },
+    body: {
+      catalogItems: items.map(({ product, variant, quantity = 1 }) => ({
+        catalogReference: { appId: STORES_APP_ID, catalogItemId: product, ...(variant && { options: { variantId: variant } }) },
+        quantity,
+      })),
+    },
   });
-  // V2 nests the reference under `source` — a top-level lineItem.catalogReference no longer exists.
-  const line = (res?.cart?.lineItems ?? []).find(
-    (l) => l.source?.catalogReference?.catalogItemId === catalogItemId && (!variantId || l.source?.catalogReference?.options?.variantId === variantId),
-  );
-  // Cart V2 rejects an unbuyable line with an explicit error rather than silently dropping it, but
-  // guard both signals defensively:
-  // 1. status set to something other than IN_STOCK
-  // 2. no matching line at all (confirmed quantity 0 / line absent)
-  if (line?.status && line.status !== "IN_STOCK") {
-    throw new Error(`Item not available for sale (status: ${line.status}). Is it in stock?`);
+  // V2 nests the reference under `source`; a top-level lineItem.catalogReference no longer exists.
+  // Wix rejects an unbuyable line with an explicit error rather than silently dropping it, but guard
+  // both signals: a status other than IN_STOCK, and a line that is missing or has no quantity.
+  for (const { product, variant } of items) {
+    const line = (res?.cart?.lineItems ?? []).find(({ source }) => {
+      const ref = source?.catalogReference;
+      return ref?.catalogItemId === product && (!variant || ref?.options?.variantId === variant);
+    });
+    if (!line || line.quantityInfo?.confirmedQuantity === 0 || (line.status && line.status !== "IN_STOCK")) {
+      throw new Error("One of these can't be added right now. It may have just sold out.");
+    }
   }
-  if (!line || line.quantityInfo?.confirmedQuantity === 0) {
-    // A missing line usually means a required selection wasn't sent — a mandatory modifier
-    // (pass modifierChoices/customTextFields) or the variantId for a product with options —
-    // not necessarily out of stock. Verify every required choice is included in this call.
-    throw new Error(
-      "Item could not be added to the cart. Check that every required selection was sent: " +
-        "the variantId for a product with options, and all mandatory modifiers " +
-        "(modifierChoices for TEXT_CHOICES, customTextFields for FREE_TEXT). It may also be out of stock.",
-    );
-  }
-  return res?.cart;
+  return res.cart;
 }
 
 /** Read the visitor's current cart. Returns null if no cart exists yet. */
@@ -139,12 +110,12 @@ async function createCheckoutUrl(cart) {
     body: {
       ecomCheckout: { checkoutId: cart.id },
       // Buyers come back to our own thank-you page, which records the purchase for ad tracking.
-      // "Edit" on the checkout's order summary returns to our printer page with the cart drawer open,
+      // "Edit" on the checkout's order summary returns to our front page with the cart drawer open,
       // instead of Wix's own (unbranded) cart page.
       callbacks: {
         postFlowUrl: window.location.href,
         thankYouPageUrl: `${window.location.origin}${import.meta.env.BASE_URL}thank-you`,
-        cartPageUrl: `${window.location.origin}${import.meta.env.BASE_URL}ai-voice-sticker-printer?cart=open`,
+        cartPageUrl: `${window.location.origin}${import.meta.env.BASE_URL}?cart=open`,
       },
     },
   });

@@ -7,8 +7,10 @@
 // product view is only reported once the visitor has actually interacted with (or stayed on)
 // the page, and a purchase is only reported after the server has accepted it.
 
-const PRICE = 69.99;
-const ID = "bc90a66a-3250-459b-ac55-e60cb3752e6a";
+import { TRIMMER } from "@/data/trimmer";
+
+const PRICE = Number(TRIMMER.price);
+const ID = TRIMMER.wixId;
 const BOT_UA =
   /bot\b|bot\/|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|facebookexternalhit/i;
 

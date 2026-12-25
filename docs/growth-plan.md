@@ -13,7 +13,7 @@ The personal account feeds the store: when a store video works, you make a "here
 - Bio on both accounts with one link: pointnemo.store.
 - Connect TikTok, YouTube and Instagram in Metricool; use its best-time-to-post per network.
 - Post 1 video a day on @dk.limit, cross-posted to Shorts and Reels (same file, no watermark).
-- Post the store's existing clips (public/media: demo, POV, reveal) re-cut into 3 hooks each.
+- Post the store's product clips re-cut into 3 hooks each.
 - Formats that work for builders: "I built X in 24 hours", a 15-second timelapse with one result shot, "this cost me $4 to make", replying to comments with a video.
 
 ## Weeks 3–6: find what works, repeat it
@@ -25,7 +25,7 @@ The personal account feeds the store: when a store video works, you make a "here
 ## Weeks 6+: back into dropshipping
 1. Pick 2–3 products from the "Product candidates" sheet (rows marked "added Dec 17" still need TeemDrop costs and Meta Ad Library checks).
 2. Order one sample each. Film it yourself: real footage beats supplier clips.
-3. Post 3–5 store videos per product over a week. A product with saves and "where do I buy" comments gets a page on the site (the `/new` placeholder is ready for this).
+3. Post 3–5 store videos per product over a week. A product with saves and "where do I buy" comments gets a page on the site.
 4. Only then try a small paid test, and only with a video that already did well organically.
 
 ## Rules

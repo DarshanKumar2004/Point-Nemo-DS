@@ -1,0 +1,26 @@
+/* Planned Wix checkout values are the variables under .new; .old holds the ones live today. */
+.ck-page { background: #fff; padding-bottom: 80px; }
+.ck-intro { display: grid; gap: 14px; padding-block: 40px 28px; }
+.ck-intro h1 { font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem); }
+.ck-switch { display: inline-flex; justify-self: start; border: 1px solid var(--deep); border-radius: var(--r); overflow: hidden; }
+.ck-switch button { border: 0; background: #fff; padding: 11px 24px; font-weight: 600; }
+.ck-switch button[aria-pressed="true"] { background: var(--deep); color: #fff; }
+.ck { --head: #f7d6d9; --form: #fff; --tint: #fceff0; --sum: #fceff0; --sumtext: #2e0715; --rule: #ebcdd1; --btn: #2e0715; --order: #a3082e; --ink: #2e0715; --rad: 4px; max-width: 430px; margin: 0 auto; background: var(--form); border: 1px solid #cdb3b9; font-family: var(--text); color: var(--ink); }
+.ck.old { --head: #124234; --form: #fff9f0; --tint: #fff4c7; --sum: #124234; --sumtext: #fff9f0; --rule: #efe6d2; --btn: #124234; --order: #d62839; --ink: #1f2a26; --rad: 12px; }
+.ck-top { display: flex; align-items: center; min-height: 66px; padding: 0 20px; background: var(--head); }
+.ck.old .ck-top { border-bottom: 3px solid #f0b429; }
+.ck-old { font-weight: 700; color: #fff9f0; letter-spacing: 0.02em; }
+.ck-old small { font-size: 1em; font-weight: 400; }
+.ck-sum { display: flex; justify-content: space-between; padding: 16px 20px; background: var(--sum); color: var(--sumtext); border-bottom: 1px solid var(--rule); }
+.ck-body { padding: 20px; display: grid; gap: 22px; }
+.ck h2 { font: 600 1.25rem/1.3 var(--text); letter-spacing: 0; }
+.ck section { display: grid; gap: 12px; }
+.ck-field { padding: 14px; border: 1px solid #0000004d; border-radius: 2px; color: #555; background: #fff; }
+.ck-btn { display: grid; place-items: center; min-height: 50px; border-radius: var(--rad); background: var(--btn); color: #fff; font-weight: 600; }
+.ck-order { background: var(--order); }
+.ck-later { padding-top: 18px; border-top: 1px solid var(--rule); }
+.ck-totals { display: grid; gap: 8px; padding: 16px; background: var(--tint); border-radius: var(--rad); }
+.ck-totals p { display: flex; justify-content: space-between; }
+.ck-total { font-weight: 700; padding-top: 8px; border-top: 1px solid var(--rule); }
+.ck-foot { font-size: 0.8125rem; text-align: center; color: #555; }
+.ck-foot svg { display: inline; vertical-align: -2px; }
