@@ -107,7 +107,7 @@ export default function Home() {
             <div className="lineup">{COLOURS.map((c) => <TrimmerArt key={c.id} colour={c.id} title={`The trimmer in ${c.name.toLowerCase()}`} />)}</div>
             {FULL_SET && (
               <figure className="set-pic">
-                <img className="pic" src={FULL_SET.src} width={FULL_SET.width} height={FULL_SET.height} loading="lazy" alt={FULL_SET.alt} />
+                <img className="pic" src={FULL_SET.src} width={FULL_SET.width} height={FULL_SET.height} style={{ aspectRatio: FULL_SET.width / FULL_SET.height }} loading="lazy" alt={FULL_SET.alt} />
                 <figcaption className="fine">{FULL_SET.caption}</figcaption>
               </figure>
             )}

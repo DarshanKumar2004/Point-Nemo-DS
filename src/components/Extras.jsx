@@ -13,7 +13,7 @@ export default function Extras({ pick }) {
       <div className={`wrap extras${FULL_SET ? " split even" : ""}`}>
         {FULL_SET && (
           <figure>
-            <img className="pic" src={FULL_SET.src} width={FULL_SET.width} height={FULL_SET.height} loading="lazy" alt={FULL_SET.alt} />
+            <img className="pic" src={FULL_SET.src} width={FULL_SET.width} height={FULL_SET.height} style={{ aspectRatio: FULL_SET.width / FULL_SET.height }} loading="lazy" alt={FULL_SET.alt} />
             <figcaption className="fine">{FULL_SET.caption}</figcaption>
           </figure>
         )}
