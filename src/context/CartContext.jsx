@@ -114,8 +114,9 @@ export function CartProvider({ children }) {
     setCart(await apiQty(lineItemId, qty));
     clearWarmCheckout();
   });
-  const checkout = async () => {
-    setCheckingOut(true);
+  // `how` marks the button that was pressed, so only that one says it is opening.
+  const checkout = async (how = true) => {
+    setCheckingOut(how);
     const res = await run(async () => {
       const value = Number(summary?.priceSummary?.subtotal?.amount ?? cart?.subtotal?.amount) || undefined;
       trackInitiateCheckout(value);
@@ -142,6 +143,18 @@ export function CartProvider({ children }) {
     if (res === null) setCheckingOut(false);
   };
 
+  /** Put one more thing in the cart, then go straight to checkout with it. */
+  const checkoutWith = async (item) => {
+    setCheckingOut("with");
+    const added = await run(async () => {
+      setCart(await apiAdd([item]));
+      clearWarmCheckout();
+      return true;
+    });
+    if (added === null) { setCheckingOut(false); return; }
+    await checkout("with");
+  };
+
   useEffect(() => {
     const onShow = (e) => e.persisted && setCheckingOut(false);
     window.addEventListener("pageshow", onShow);
@@ -149,7 +162,7 @@ export function CartProvider({ children }) {
   }, []);
 
   return (
-    <CartContext.Provider value={{ cart, summary, itemCount, isOpen, setIsOpen, loading, error, clearError: () => setError(null), addToCart, removeItem, updateQuantity, checkout, checkingOut, refreshCart }}>
+    <CartContext.Provider value={{ cart, summary, itemCount, isOpen, setIsOpen, loading, error, clearError: () => setError(null), addToCart, removeItem, updateQuantity, checkout, checkoutWith, checkingOut, refreshCart }}>
       {children}
     </CartContext.Provider>
   );

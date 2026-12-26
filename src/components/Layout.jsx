@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import { useCart } from "@/context/CartContext";
 import CartDrawer from "@/components/CartDrawer";
+import SignUp from "@/components/SignUp";
 import Wordmark from "@/components/Wordmark";
 import { Bag } from "@/components/Icons";
 import { PREVIEW, PRODUCT_PATH } from "@/data/trimmer";
@@ -68,6 +69,7 @@ export default function Layout() {
         </div>
       </footer>
       <CartDrawer />
+      <SignUp />
     </>
   );
 }

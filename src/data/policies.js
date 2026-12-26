@@ -31,6 +31,21 @@ export const POLICIES = {
         ],
       },
       {
+        heading: "Parcels that are lost or damaged",
+        body: [
+          "If your parcel is lost before it's delivered, or arrives damaged, we send a new one or refund you, at no cost to you. This is true for every order, with or without shipping protection. Contact us through the support form with your order number.",
+        ],
+      },
+      {
+        heading: "Shipping protection",
+        id: "protection",
+        body: [
+          "Shipping protection is an optional $3.00 extra for orders to a United States address. We never add it for you.",
+          "It covers a parcel stolen after delivery: tracking says it was delivered, and it isn't there. Tell us within 14 days of the delivery date through the support form. We send the same items again at no cost, once per order, or refund you if we can't.",
+          "It doesn't cover a wrong or incomplete address given at checkout. You don't need it for a parcel that is lost on the way or arrives damaged, because we put those right on every order.",
+        ],
+      },
+      {
         heading: "Address changes",
         body: [
           "Need to change your delivery address? Orders are packed quickly, so contact us straight away and we'll do our best. Once a parcel is with the carrier, the change has to be made through them.",
@@ -84,7 +99,7 @@ export const POLICIES = {
         heading: "How we use it",
         body: [
           "Your information is used to process orders, provide delivery updates, handle refunds and answer support requests.",
-          "If you opt in, we may email you about new arrivals. Every email includes an unsubscribe link, and you can opt out at any time.",
+          "If you sign up for our newsletter, we use your email address to send you news about our products and offers. Signing up is never needed to get free shipping or to place an order. Every email includes an unsubscribe link, and you can opt out at any time.",
         ],
       },
       {

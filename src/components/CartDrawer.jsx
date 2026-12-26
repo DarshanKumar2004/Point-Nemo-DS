@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { warmCheckout } from "@/rest/wix-store-cart";
-import { Close, Lock } from "@/components/Icons";
+import { Link } from "react-router-dom";
+import { Close, Lock, Shield } from "@/components/Icons";
 import TrimmerArt from "@/art/TrimmerArt";
 import PieceArt from "@/art/PieceArt";
 import Swatches from "@/components/Swatches";
-import { COLOURS, DELIVERY, REGULAR, SETS, TRIMMER, cartId, cartVariant, colourByVariant, matching, money, pieceByCartId, piecePrice, roomFor, trimmersPrice } from "@/data/trimmer";
+import { COLOURS, DELIVERY, PROTECTION, REGULAR, SETS, TRIMMER, cartId, cartVariant, colourByVariant, matching, money, offersProtection, pieceByCartId, piecePrice, roomFor, trimmersPrice } from "@/data/trimmer";
 
 const currencyOf = (cart) => cart?.customerInfo?.currencyCode ?? cart?.businessInfo?.currencyCode ?? "USD";
 function cartMoney(m, cart) {
@@ -63,7 +64,7 @@ function Line({ item, cart, inSet, loading, updateQuantity, removeItem }) {
   return (
     <li className="line">
       <div className="line-pic">
-        {isTrimmer(item) ? <TrimmerArt colour={colour?.id} /> : piece ? <PieceArt kind={piece.id} colour={colour?.id} /> : picture ? <img src={picture} alt="" /> : null}
+        {isTrimmer(item) ? <TrimmerArt colour={colour?.id} /> : piece === PROTECTION ? <Shield /> : piece ? <PieceArt kind={piece.id} colour={colour?.id} /> : picture ? <img src={picture} alt="" /> : null}
       </div>
       <div className="line-main">
         <p className="line-name">{piece?.name ?? item.name?.original}</p>
@@ -74,7 +75,7 @@ function Line({ item, cart, inSet, loading, updateQuantity, removeItem }) {
         {inSet && <p className="fine">Part of {inSet.name}</p>}
         <div className="qty">
           {/* A piece that only comes in a set has no buttons of its own: it follows the set. */}
-          {piece?.setOnly ? qty > 1 && <span aria-label={`Quantity ${qty}`}>{qty}</span> : (
+          {piece?.setOnly || piece?.max ? qty > 1 && <span aria-label={`Quantity ${qty}`}>{qty}</span> : (
             <>
               <button type="button" aria-label="Take one away" disabled={loading || qty <= 1} onClick={() => updateQuantity(item, qty - 1)}>−</button>
               <span aria-label={`Quantity ${qty}`}>{qty}</span>
@@ -147,7 +148,7 @@ function StepUp({ cart, lines, loading, addToCart }) {
 }
 
 export default function CartDrawer() {
-  const { cart, summary, itemCount, isOpen, setIsOpen, addToCart, removeItem, updateQuantity, checkout, checkingOut, loading, error, clearError } = useCart();
+  const { cart, summary, itemCount, isOpen, setIsOpen, addToCart, removeItem, updateQuantity, checkout, checkoutWith, checkingOut, loading, error, clearError } = useCart();
   const panel = useRef(null);
   const [gone, setGone] = useState("");
   const lines = cart?.lineItems ?? [];
@@ -172,6 +173,11 @@ export default function CartDrawer() {
   // Every line at its regular price, less what that line really costs.
   const saving = summary ? lines.reduce((n, l) => n + worth(l, cart) - amount(l.pricing?.totalPrice), 0) : 0;
   const subtotal = cartMoney(summary?.priceSummary?.subtotal ?? cart?.subtotal, cart);
+
+  const total = summary?.priceSummary?.subtotal ?? cart?.subtotal;
+  // Its price is in dollars, so it is only offered on a cart in dollars. Once it's in, it is a line like any other.
+  const offer = !blocked && offersProtection() && currencyOf(cart) === "USD" && lines.some(isTrimmer) && !lines.some((l) => productOf(l) === cartId(PROTECTION));
+  const label = (how, text) => (checkingOut === how ? "Opening secure checkout…" : loading && !checkingOut ? "Updating…" : text);
 
   // Escape closes it, the page behind stays put, and focus goes in and comes back.
   useEffect(() => {
@@ -226,9 +232,27 @@ export default function CartDrawer() {
             <footer>
               {saving > 0.005 && <p className="sum save"><span>You save on prices after launch</span><span>{money(saving)}</span></p>}
               <p className="sum total"><span>Subtotal</span><span>{subtotal}</span></p>
-              <button type="button" className="btn wide" disabled={loading || blocked} onClick={checkout} onPointerEnter={() => warmCheckout()} onFocus={() => warmCheckout()}>
-                {checkingOut ? "Opening secure checkout…" : loading ? "Updating…" : <><Lock /> Check out</>}
-              </button>
+              {offer ? (
+                <div className="protect">
+                  <p>
+                    <Shield />
+                    <span>
+                      <strong>Shipping protection, {money(PROTECTION.price)}. Optional.</strong>
+                      If your parcel is stolen after delivery, we send a new one free. Lost on the way or damaged? We put that right for free either way. <Link to="/policies/shipping#protection" onClick={() => setIsOpen(false)}>What it covers</Link>
+                    </span>
+                  </p>
+                  <button type="button" className="btn wide" disabled={loading} onClick={() => checkoutWith({ product: cartId(PROTECTION) })}>
+                    {label("with", <><Lock /> Check out with protection, {money(amount(total) + Number(PROTECTION.price))}</>)}
+                  </button>
+                  <button type="button" className="btn btn-line wide" disabled={loading} onClick={() => checkout()} onPointerEnter={() => warmCheckout()} onFocus={() => warmCheckout()}>
+                    {label(true, <>Check out without it, {subtotal}</>)}
+                  </button>
+                </div>
+              ) : (
+                <button type="button" className="btn wide" disabled={loading || blocked} onClick={() => checkout()} onPointerEnter={() => warmCheckout()} onFocus={() => warmCheckout()}>
+                  {checkingOut ? "Opening secure checkout…" : loading ? "Updating…" : <><Lock /> Check out</>}
+                </button>
+              )}
               <p className="fine">
                 Free shipping to {DELIVERY.where}, about {DELIVERY.standard.total} in the US. Faster shipping costs extra. That and tax are added at checkout. 30-day money-back guarantee.
               </p>

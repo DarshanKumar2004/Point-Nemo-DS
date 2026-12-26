@@ -96,6 +96,27 @@ const scrunchie = {
   ],
   match: { black: "black", red: "wine", pink: "pink", white: "white" },
 };
+/**
+ * Optional cover for a parcel stolen after delivery. It is never put in a cart for the shopper: they
+ * choose it with its own checkout button (UK law bars preset extras, and US courts are hearing cases
+ * over them). Offered to US shoppers only, because elsewhere, the UK above all, a parcel that never
+ * reaches the buyer can already be the seller's to put right. What it covers is in data/policies.js.
+ */
+export const PROTECTION = {
+  id: "protection", name: "Shipping protection", short: "Shipping protection", price: "3.00", max: 1, units: 1, colours: [],
+  wixId: "e00a6acf-05a9-4db8-a772-3c94c08bd58f",
+};
+const US_ZONES = /^(America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Nome|Adak|Yakutat|Metlakatla|Menominee|Louisville|Indianapolis|Kentucky\/.+|Indiana\/.+|North_Dakota\/.+)|Pacific\/Honolulu|US\/.+)$/;
+/** Whether this looks like a US shopper, by the clock on their device. `?ship=us` shows the offer anywhere, for checks. */
+export function offersProtection() {
+  try {
+    if (new URLSearchParams(window.location.search).get("ship") === "us") return true;
+    return US_ZONES.test(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  } catch {
+    return false;
+  }
+}
+
 const ready = (p) => p.approved && Boolean(p.wixId);
 // Only colors that can really be ordered, in the preview too, so it always matches the store.
 export const PIECES = [clips, travelCase, scrunchie].map((p) => ({ units: 1, ...p, colours: p.colours.filter((c) => c.variantId) }));
@@ -173,6 +194,7 @@ export const setById = (id) => SETS.find((s) => s.id === id);
  * case needs a trimmer. A set-only piece needs the rest of its set: one for each whole set there is.
  */
 export function roomFor(p, count) {
+  if (p.max) return count("trimmer") ? p.max : 0;
   if (!p.setOnly) return count("trimmer") ? Infinity : 0;
   return SETS.filter((s) => s.items.includes(p)).reduce((most, s) => Math.max(most, Math.min(
     Math.floor(count("trimmer") / s.trimmers), ...s.items.filter((q) => !q.setOnly).map((q) => count(q.id)),
@@ -189,7 +211,7 @@ export const REVIEWS = { count: 0, average: 0, items: [] };
 
 export const COLOURS = TRIMMER.colours.filter((c) => PREVIEW || c.variantId);
 /** The product and color behind a cart line, or undefined for anything else in the cart. */
-export const pieceByCartId = (id) => (id === TRIMMER.wixId ? TRIMMER : PIECES.find((p) => cartId(p) === id));
+export const pieceByCartId = (id) => [TRIMMER, PROTECTION, ...PIECES].find((p) => cartId(p) === id);
 export const colourByVariant = (p, variant) => (variant ? p?.colours.find((c) => cartVariant(c) === variant) : undefined);
 export const money = (n) => `$${Number(n).toFixed(2)}`;
 
