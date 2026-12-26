@@ -99,17 +99,18 @@ export default function Checkout() {
     e.preventDefault();
     if (busy) return;
     clearError();
-    const a = tidy(f);
+    const typed = tidy(f);
     setChecking(true);
-    const found = await checkAddress(a);
+    const found = await checkAddress(typed);
     setChecking(false);
-    if (found) setDoubt({ ...found, a });
+    const a = { ...typed, region: found.region ?? typed.region };
+    if (found.why) setDoubt({ ...found, a });
     else pay(a);
   };
   const shut = () => ask.current?.close();
   const useFix = () => { set(doubt.fix); shut(); pay({ ...doubt.a, ...doubt.fix }); };
 
-  const where = (a) => [a.city, [a.region, a.post].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const where = (a) => [a.city, [countryBy(f.country).regions && a.region, a.post].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const button = checking ? "Checking the address…" : checkingOut ? "Opening secure payment…" : <><Lock /> Continue to payment{total && `, ${total}`}</>;
 
   return (
