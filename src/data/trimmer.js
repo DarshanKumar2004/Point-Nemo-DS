@@ -226,6 +226,15 @@ export const DOES_NOT = [
   "Work on wet hair. It isn't waterproof",
 ];
 
+/** The trimmer beside a salon trim: [what, trimmer, salon]. Only what holds for salons in general. */
+export const VERSUS = [
+  ["Keeps your length", "Yes", "No"],
+  ["Trims along the strand, not just the ends", "Yes", "Not usually"],
+  ["No appointment", "Yes", "No"],
+  ["Ready whenever you are", "Yes", "No"],
+  ["Pay once", "Yes", "No"],
+];
+
 export const SPECS = [
   ["Blades", "Stainless steel"],
   ["Body", "Glossy finish, clear clippings chamber"],
