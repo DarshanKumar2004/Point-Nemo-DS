@@ -5,7 +5,7 @@ import Extras from "@/components/Extras";
 import Film from "@/components/Film";
 import Gallery from "@/components/Gallery";
 import { FULL_SET, SET_PICTURE } from "@/data/gallery";
-import { DOES, DOES_NOT, FAQS, REVIEWS, SPECS, TRIMMER, money } from "@/data/trimmer";
+import { DOES, DOES_NOT, FAQS, REVIEWS, SPECS, TRIMMER, VERSUS, money } from "@/data/trimmer";
 import { trackViewContent } from "@/lib/pixel";
 
 /** Phone buy bar: shows once the first button has scrolled up out of sight. */
@@ -113,6 +113,21 @@ export default function Product() {
           <h2>Questions</h2>
           {FAQS.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
           <p className="after">Something else? <Link to="/contact">Send us a message</Link>.</p>
+        </div>
+      </section>
+
+      <section className="band" aria-labelledby="versus-title">
+        <div className="wrap narrow">
+          <h2 id="versus-title">At home or at the salon?</h2>
+          <table className="versus">
+            <thead>
+              <tr><td /><th scope="col">Point Nemo</th><th scope="col">Salon trim</th></tr>
+            </thead>
+            <tbody>
+              {VERSUS.map(([what, ours, salon]) => <tr key={what}><th scope="row">{what}</th><td>{ours}</td><td>{salon}</td></tr>)}
+            </tbody>
+          </table>
+          <p className="fine">Want a new shape? That's still one for your stylist.</p>
         </div>
       </section>
       <BuyBar pick={pick} button={button} />

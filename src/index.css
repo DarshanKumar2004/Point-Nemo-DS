@@ -262,6 +262,18 @@ s { color: var(--soft); font-weight: 400; }
 .does li { position: relative; padding: 14px 0 14px 34px; border-top: 1px solid var(--line); }
 .does li::before { content: ""; position: absolute; left: 3px; top: 19px; width: 15px; height: 8px; border: solid var(--cherry); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
 .does.not li::before { top: 25px; left: 4px; width: 15px; height: 0; border-width: 0 0 2.5px; border-color: var(--soft); transform: none; }
+.versus { width: 100%; margin-top: 28px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.versus th, .versus td { padding: 18px 8px; text-align: center; vertical-align: middle; font-weight: 400; }
+.versus thead th { font-family: var(--label); font-weight: 600; line-height: 1.2; }
+.versus :is(th, td):first-child { width: 46%; padding-left: 0; text-align: left; }
+.versus tbody :is(th, td) { border-top: 1px solid var(--line); }
+.versus tbody th { font-weight: 600; line-height: 1.35; }
+.versus :is(th, td):nth-child(2) { border-inline: 2px solid var(--cherry); }
+.versus thead th:nth-child(2) { background: var(--cherry); color: #fff; border-radius: var(--r) var(--r) 0 0; }
+.versus tbody td:nth-child(2) { background: var(--petal); color: var(--cherry); font-weight: 700; }
+.versus tbody tr:last-child td:nth-child(2) { border-bottom: 2px solid var(--cherry); border-radius: 0 0 var(--r) var(--r); }
+.versus tbody td:last-child { color: var(--soft); }
+.versus + p { margin-top: 18px; }
 .specs { margin-top: 24px; }
 .specs div { display: grid; grid-template-columns: 8.5em 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
 .after-specs { padding-top: 14px; border-top: 1px solid var(--line); }
