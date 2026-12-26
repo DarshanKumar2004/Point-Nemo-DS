@@ -22,11 +22,11 @@ export const FILM = { src: film, poster, fallback, width: 540, height: 960, alt:
 // { src, label, alt, caption }. Null leaves it out of all three.
 export const FULL_SET = setById("ritual") ? {
   src: fullSet,
-  width: 874,
-  height: 1040,
+  width: 892,
+  height: 1062,
   label: "The Full Ritual, case included",
-  alt: "A woman at a table trimming the ends of her long, dark hair with the black trimmer, a clip on each side of her hair. On the table are a pink trimmer, two more clips, a scrunchie and the zip case",
-  caption: "The Full Ritual in use. This picture is made with AI, so sizes and shades can differ from the real pieces. The clips you get are black, and you pick the colors of the trimmers and scrunchie.",
+  alt: "A smiling woman at a table with the black trimmer held to her long, dark hair, the ends of the section in her other hand and a clip on each side of her head. On the table are a pink trimmer, two more clips, a scrunchie and the zip case",
+  caption: "Everything in The Full Ritual. This picture is made with AI, so sizes and shades can differ from the real pieces. The clips you get are black, and you pick the colors of the trimmers and scrunchie.",
 } : null;
 
 export const GALLERY = [
