@@ -179,6 +179,13 @@ export default function CartDrawer() {
   const offer = !blocked && offersProtection() && currencyOf(cart) === "USD" && lines.some(isTrimmer) && !lines.some((l) => productOf(l) === cartId(PROTECTION));
   const label = (how, text) => (checkingOut === how ? "Opening secure checkout…" : loading && !checkingOut ? "Updating…" : text);
 
+  // Sits under the button, or with the lines when two buttons already fill a small phone.
+  const terms = (
+    <p className="fine cart-terms">
+      Free shipping to {DELIVERY.where}, about {DELIVERY.standard.total} in the US. Faster shipping costs extra. That and tax are added at checkout. 30-day money-back guarantee.
+    </p>
+  );
+
   // Escape closes it, the page behind stays put, and focus goes in and comes back.
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -228,6 +235,7 @@ export default function CartDrawer() {
                 {lines.map((item) => <Line key={item.id} {...{ item, cart, loading, updateQuantity: change, removeItem: (l) => change(l, 0), inSet: inSet?.items.includes(pieceByCartId(productOf(item))) ? inSet : null }} />)}
               </ul>
               <StepUp {...{ cart, lines, loading, addToCart: (items) => { setGone(""); return addToCart(items); } }} />
+              {offer && terms}
             </div>
             <footer>
               {saving > 0.005 && <p className="sum save"><span>You save on prices after launch</span><span>{money(saving)}</span></p>}
@@ -238,7 +246,7 @@ export default function CartDrawer() {
                     <Shield />
                     <span>
                       <strong>Shipping protection, {money(PROTECTION.price)}. Optional.</strong>
-                      If your parcel is stolen after delivery, we send a new one free. Lost on the way or damaged? We put that right for free either way. <Link to="/policies/shipping#protection" onClick={() => setIsOpen(false)}>What it covers</Link>
+                      Stolen after delivery? We send a new one. Lost or damaged parcels are covered free either way. <Link to="/policies/shipping#protection" onClick={() => setIsOpen(false)}>What it covers</Link>
                     </span>
                   </p>
                   <button type="button" className="btn wide" disabled={loading} onClick={() => checkoutWith({ product: cartId(PROTECTION) })}>
@@ -253,9 +261,7 @@ export default function CartDrawer() {
                   {checkingOut ? "Opening secure checkout…" : loading ? "Updating…" : <><Lock /> Check out</>}
                 </button>
               )}
-              <p className="fine">
-                Free shipping to {DELIVERY.where}, about {DELIVERY.standard.total} in the US. Faster shipping costs extra. That and tax are added at checkout. 30-day money-back guarantee.
-              </p>
+              {!offer && terms}
             </footer>
           </>
         )}

@@ -377,6 +377,7 @@ details p { padding: 0 40px 22px 0; }
 .sum { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 .save { color: var(--cherry); font-weight: 600; }
 .total { font: 600 1.1875rem var(--label); }
+.lines .cart-terms { padding-block: 16px; }
 .protect { display: grid; gap: 10px; }
 .protect p { display: grid; grid-template-columns: auto 1fr; gap: 12px; font-size: 0.875rem; line-height: 1.4; }
 .protect p svg, .line-pic > svg { color: var(--cherry); }
