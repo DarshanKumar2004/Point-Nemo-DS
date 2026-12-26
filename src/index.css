@@ -377,6 +377,27 @@ details p { padding: 0 40px 22px 0; }
 .sum { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 .save { color: var(--cherry); font-weight: 600; }
 .total { font: 600 1.1875rem var(--label); }
+.protect { display: grid; gap: 10px; }
+.protect p { display: grid; grid-template-columns: auto 1fr; gap: 12px; font-size: 0.875rem; line-height: 1.4; }
+.protect p svg, .line-pic > svg { color: var(--cherry); }
+.protect p strong { display: block; font: 600 1rem/1.35 var(--label); }
+.protect .btn { padding-inline: 12px; font-variant-numeric: tabular-nums; }
+
+/* newsletter pop-up: a sheet at the foot of a phone, a card on a wider screen */
+.signup { width: 100%; max-width: none; margin: auto 0 0; padding: 0; border: 0; border-radius: 10px 10px 0 0; background: #fff; color: var(--deep); animation: rise 0.25s ease-out; }
+.signup::backdrop { background: #2e071599; }
+.signup > div { position: relative; padding: 30px 24px calc(18px + env(safe-area-inset-bottom)); text-align: center; }
+.signup .icon-btn { position: absolute; top: 8px; right: 8px; }
+.signup h2 { padding-inline: 30px; font-size: 2.125rem; }
+.signup p { margin-top: 10px; }
+.signup form { display: grid; gap: 10px; margin-top: 20px; }
+.signup label { font: 600 1rem/1.35 var(--label); }
+.signup input[type="email"] { width: 100%; min-height: 52px; padding: 10px 14px; border: 1px solid var(--soft); border-radius: var(--r); background: #fff; font-size: 1.0625rem; }
+.signup form p { margin: 0; }
+.signup [role="status"] .btn { margin-top: 20px; }
+.signup > div > .link { margin-top: 4px; padding: 12px; }
+@keyframes rise { from { transform: translateY(40px); opacity: 0.4; } }
+@media (min-width: 640px) { .signup { width: 440px; margin: auto; border-radius: 10px; } .signup > div { padding: 40px 36px 22px; } }
 .empty { display: grid; gap: 18px; justify-items: start; padding: 32px 22px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

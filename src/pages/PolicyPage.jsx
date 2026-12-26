@@ -13,7 +13,7 @@ export default function PolicyPage() {
       <section className="band blush page-head"><div className="wrap narrow"><h1>{data.title}</h1><p className="lede">{data.intro}</p></div></section>
       <section className="band"><div className="wrap narrow prose">
         {data.sections.map((s) => (
-          <div key={s.heading}><h2>{s.heading}</h2>{s.body.map((p) => <p key={p}>{p}</p>)}</div>
+          <div key={s.heading} id={s.id}><h2>{s.heading}</h2>{s.body.map((p) => <p key={p}>{p}</p>)}</div>
         ))}
         <p>Need a hand? <Link to="/contact">Send us a message</Link>.</p>
       </div></section>
