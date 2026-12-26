@@ -102,7 +102,8 @@ export async function saveDetails({ email, firstName, lastName, phone, country, 
         deliveryInfo: {
           address: {
             country,
-            ...(region && { subdivision: `${country}-${region}` }),
+            // Wix keeps whatever isn't sent, so an empty one is cleared: it may be from another country.
+            subdivision: region ? `${country}-${region}` : null,
             city,
             postalCode: post,
             addressLine: unit ? `${street}, ${unit}` : street,
@@ -113,10 +114,10 @@ export async function saveDetails({ email, firstName, lastName, phone, country, 
   });
   const who = { email, firstName, lastName };
   try {
-    await save({ ...who, ...(phone && { phone }) });
+    await save({ ...who, phone: phone || null });
   } catch {
     // Wix can refuse a phone number it can't read. It is optional, so carry on without it.
-    if (phone) await save(who).catch(() => {});
+    await save(who).catch(() => {});
   }
 }
 

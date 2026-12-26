@@ -18,8 +18,6 @@ import { trackInitiateCheckout, rememberCheckout } from "@/lib/pixel";
 const CartContext = createContext(null);
 
 const CHECKOUT_PATH = "/checkout";
-// The details page is live at its address first, and the cart leads to it once it has been tried there.
-const LINKED = new URLSearchParams(window.location.search).get("details") === "1";
 
 export function CartProvider({ children }) {
   const go = useNavigate();
@@ -113,7 +111,6 @@ export function CartProvider({ children }) {
     // Once per checkout, not again when the cart was only edited from the details page.
     if (!window.location.pathname.endsWith(CHECKOUT_PATH)) trackInitiateCheckout(value);
     rememberCheckout(value, itemCount);
-    if (!LINKED) { pay(); return; }
     setIsOpen(false);
     go(CHECKOUT_PATH);
   };

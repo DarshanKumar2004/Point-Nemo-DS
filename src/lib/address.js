@@ -4,7 +4,7 @@
 // US addresses are looked up in the US Census Bureau's public address list, and UK postcodes in
 // postcodes.io. Only the street, city, state and ZIP, or only the postcode, are sent: no name, email,
 // phone or apartment. The privacy page says so. Both are free and need no key.
-import { countryBy, postFits } from "@/data/regions";
+import { countryBy, nation, postFits } from "@/data/regions";
 
 const LIMIT = 5000;
 const CENSUS = "https://geocoding.geo.census.gov/geocoder/locations/address";
@@ -41,11 +41,12 @@ function census({ street, city, region, post }) {
   });
 }
 
+/** The nation a UK postcode is in, or false when there is no such postcode. */
 async function ukPostcode(post) {
   const res = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(post.replace(/\s/g, ""))}`, { signal: AbortSignal.timeout(LIMIT), referrerPolicy: "no-referrer" });
   if (res.status === 404) return false;
   if (!res.ok) throw new Error("no answer");
-  return true;
+  return (await res.json()).result?.country;
 }
 
 const title = (s) => String(s ?? "").toLowerCase().replace(/(^|[\s-])\w/g, (c) => c.toUpperCase());
@@ -59,7 +60,10 @@ async function look(a) {
   // Houses in the UK can have a name instead of a number.
   if (a.country !== "GB" && !/\d/.test(a.street)) return { why: "There's no house or building number in it." };
   try {
-    if (a.country === "GB" && !(await ukPostcode(a.post))) return { why: "We couldn't find that postcode." };
+    if (a.country === "GB") {
+      const found = await ukPostcode(a.post);
+      return { region: nation(a.post, found), ...(found === false && { why: "We couldn't find that postcode." }) };
+    }
     // The Census list holds buildings, not PO boxes.
     if (a.country === "US" && !/\bp\.?\s*o\.?\s*box\b/i.test(a.street)) {
       const matches = await census(a);
@@ -74,11 +78,14 @@ async function look(a) {
   } catch {
     /* No answer: let it through. */
   }
-  return null;
+  return a.country === "GB" ? { region: nation(a.post) } : {};
 }
 
 const known = new Map();
-/** Null when an address looks right, or { why, fix? }. The same address is only looked up once. */
+/**
+ * { why, fix? } when an address looks wrong, and { region } for the UK, where the postcode tells it.
+ * The same address is only looked up once.
+ */
 export function checkAddress(a) {
   const key = [a.country, a.street, a.city, a.region, a.post].join("|").toLowerCase();
   if (!known.has(key)) known.set(key, look(a));
