@@ -2,19 +2,18 @@ export const POLICIES = {
   shipping: {
     title: "Shipping",
     intro:
-      "Everything you need to know about how, when and where your Point Nemo order ships.",
+      "How and where your Point Nemo order ships, and what happens if something goes wrong.",
     sections: [
       {
         heading: "Packing",
         body: [
-          "Orders take 1 to 3 days to pack. We email your tracking link once the carrier scans the parcel.",
+          "We email your tracking link once your order is packed and the carrier scans the parcel.",
         ],
       },
       {
         heading: "Delivery times",
         body: [
-          "Free standard shipping is tracked and takes 7 to 15 days after packing, so 8 to 18 days in all. These times are for addresses in the United States. Other countries can take longer.",
-          "Delivery dates shown on the site are estimates based on these carrier times.",
+          "Secure Checkout shows the current delivery time for each shipping option, for your address, before you pay. Every option is tracked.",
         ],
       },
       {
@@ -99,13 +98,14 @@ export const POLICIES = {
         heading: "How we use it",
         body: [
           "Your information is used to process orders, provide delivery updates, handle refunds and answer support requests.",
-          "If you sign up for our newsletter, we use your email address to send you news about our products and offers. Signing up is never needed to get free shipping or to place an order. Every email includes an unsubscribe link, and you can opt out at any time.",
+          "If you add your email in our free shipping pop-up, we use it to send you our offers. You never need to do that to get free shipping or to place an order. Every email includes an unsubscribe link, and you can opt out at any time.",
         ],
       },
       {
         heading: "Sharing",
         body: [
           "We share only what is necessary with the parties that fulfill your order: our payment provider, our fulfillment partners and the delivery carrier.",
+          "We check that a delivery address looks real before you pay. For a United States address we send the street, city, state and ZIP code to the US Census Bureau's public address lookup. For a United Kingdom address we send the postcode to postcodes.io. We never send your name, email, phone number or apartment. This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.",
           "We do not sell your personal information.",
         ],
       },

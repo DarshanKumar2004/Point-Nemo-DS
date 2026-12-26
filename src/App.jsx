@@ -8,6 +8,7 @@ import Product from "@/pages/Product";
 import About from "@/pages/About";
 import Contact from "@/pages/Contact";
 import PolicyPage from "@/pages/PolicyPage";
+import Checkout from "@/pages/Checkout";
 import ThankYou from "@/pages/ThankYou";
 import PageNotFound from "@/pages/PageNotFound";
 import CheckoutMockup from "@/preview/CheckoutMockup";
@@ -28,6 +29,7 @@ export default function App() {
       <ScrollToTop />
       <CartProvider>
         <Routes>
+          <Route path="/checkout" element={<Checkout />} />
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
             <Route path={PRODUCT_PATH} element={<Product />} />

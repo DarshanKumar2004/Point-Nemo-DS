@@ -1,14 +1,14 @@
-// The newsletter pop-up. Shipping is free on every order, so it says so and never makes the email
-// a condition of it. It shows once per visit at most, and stays away for 30 days after a "no".
+// The free shipping pop-up, which collects emails for our offers. Shipping is free on every order, so
+// it says so and never makes the email a condition of it, and the button says what the email is for. It shows once per visit at most, and stays away for 30 days after a "no".
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useCart } from "@/context/CartContext";
 import { Close } from "@/components/Icons";
-import { DELIVERY, PREVIEW, PRODUCT_PATH } from "@/data/trimmer";
+import { PREVIEW, PRODUCT_PATH } from "@/data/trimmer";
 import { subscribe } from "@/rest/wix-support";
 
 const KEY = "pn_signup";
-const WAIT = 10_000;
+const WAIT = 2000;
 const REST = 30 * 24 * 60 * 60 * 1000;
 
 /** "joined" for good, or the time of the last "no". */
@@ -67,23 +67,23 @@ export default function SignUp() {
         <button type="button" className="icon-btn" aria-label="Close" onClick={close}><Close /></button>
         {status === "done" ? (
           <div role="status">
-            <h2 id="signup-title">You're on the list</h2>
-            <p>And your shipping is free, as it is on every order.</p>
-            <button type="button" className="btn wide" onClick={close}>Keep looking</button>
+            <h2 id="signup-title">Your free shipping is on</h2>
+            <p>It's on every order, with nothing to enter at checkout. Our offers will come by email.</p>
+            <button type="button" className="btn wide" onClick={close}>Start shopping</button>
           </div>
         ) : (
           <>
-            <h2 id="signup-title">Free shipping, on us</h2>
-            <p>It's free on every order to {DELIVERY.where}. No code needed.</p>
+            <h2 id="signup-title">Claim your free shipping</h2>
+            <p>It's on every order. Put in your email and you'll get our offers too.</p>
             <form onSubmit={submit} aria-busy={status === "sending"}>
               <div aria-hidden="true" className="trap"><input type="text" name="website" tabIndex={-1} autoComplete="off" /></div>
-              <label htmlFor="signup-email">Want our news and offers by email too?</label>
+              <label htmlFor="signup-email" className="sr">Your email</label>
               <input id="signup-email" name="email" type="email" required autoComplete="email" maxLength={254} placeholder="Your email" />
               {status === "failed" && <p role="alert" className="warn">That didn't go through. Try again in a moment.</p>}
-              <button type="submit" className="btn wide" disabled={status === "sending"}>{status === "sending" ? "Signing you up…" : "Sign me up"}</button>
-              <p className="fine">You'll get the Point Nemo newsletter. Unsubscribe any time. <Link to="/policies/privacy" onClick={close}>Privacy</Link></p>
+              <button type="submit" className="btn wide" disabled={status === "sending"}>{status === "sending" ? "One moment…" : "Claim it and get offers"}</button>
+              <p className="fine">We'll email you our offers. Unsubscribe any time. <Link to="/policies/privacy" onClick={close}>Privacy</Link></p>
             </form>
-            <button type="button" className="link" onClick={close}>No thanks</button>
+            <button type="button" className="link" onClick={close}>Just the free shipping</button>
           </>
         )}
       </div>

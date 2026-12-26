@@ -363,16 +363,12 @@ details p { padding: 0 40px 22px 0; }
 .qty .link:first-child { margin-left: 0; }
 .qty .link:not(:first-child) { margin-left: 10px; }
 .qty .link { padding: 8px 0; color: var(--soft); }
-.stepup { display: grid; gap: 10px; margin: 16px 0 14px; padding: 14px; background: var(--petal); border-radius: var(--r); }
-.stepup-pics { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.stepup-pics li { display: grid; place-items: center; width: 68px; height: 68px; background: #fff; border-radius: var(--r); }
-.stepup-pics .piece { width: 56px; height: 56px; }
-.stepup p { line-height: 1.35; }
-.stepup strong { display: block; font: 600 1.0625rem/1.35 var(--label); }
-.stepup p > span { display: block; font-size: 0.9375rem; color: var(--soft); }
-.stepup > .stepup-go { display: flex; align-items: center; gap: 18px; }
-.stepup .btn { min-height: 46px; padding: 8px 20px; }
-.stepup .link { padding: 12px 0; }
+.quick { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; margin: 14px 0; padding: 8px 10px 8px 8px; background: var(--petal); border-radius: var(--r); }
+.quick .piece { width: 44px; height: 44px; }
+.quick p { line-height: 1.3; }
+.quick strong { display: block; font: 600 0.9375rem/1.3 var(--label); }
+.quick p > span { display: block; font-size: 0.8125rem; color: var(--soft); }
+.quick .btn { min-height: 44px; padding: 8px 14px; font-size: 0.9375rem; }
 .drawer > footer { display: grid; gap: 10px; padding: 16px 22px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 .sum { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 .save { color: var(--cherry); font-weight: 600; }
@@ -384,7 +380,43 @@ details p { padding: 0 40px 22px 0; }
 .protect p strong { display: block; font: 600 1rem/1.35 var(--label); }
 .protect .btn { padding-inline: 12px; font-variant-numeric: tabular-nums; }
 
-/* newsletter pop-up: a sheet at the foot of a phone, a card on a wider screen */
+/* checkout details: two boxes to a row on a phone too */
+.co-top { background: var(--blush); }
+.co-top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+.co-top .link { padding: 12px 0; }
+.co-in { display: grid; gap: 26px; padding-block: 16px 48px; max-width: 560px; }
+.co-empty { display: grid; gap: 18px; justify-items: start; padding-block: 40px; }
+.co h1 { font-size: 1.75rem; }
+.co-form { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.co-form > * { grid-column: 1 / -1; min-width: 0; }
+.co-form > .half { grid-column: span 3; }
+.co-form > .co-street { grid-column: span 4; }
+.co-form > .co-unit { grid-column: span 2; }
+.co-form > .grow { grid-column: span 3; }
+.co-form:not(:has([name="region"])) > .grow { grid-column: 1 / -1; }
+.co-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin-bottom: 2px; }
+.co-head .link { padding: 6px 0; font-size: 0.9375rem; }
+.co-form label > span { display: block; margin-bottom: 3px; font: 600 0.875rem/1.3 var(--label); white-space: nowrap; }
+.co-form label small { font-weight: 400; font-size: 0.8125rem; color: var(--soft); }
+.co-form :is(input, select) { width: 100%; height: 46px; padding: 8px 11px; border: 1px solid #b78a95; border-radius: var(--r); background: #fff; font-size: 1rem; }
+.co-form .btn { margin-top: 6px; padding-inline: 12px; font-variant-numeric: tabular-nums; }
+.co-items { display: grid; gap: 8px; }
+.co-items ul { display: grid; gap: 10px; padding-block: 16px; border-block: 1px solid var(--line); margin-bottom: 4px; }
+.co-items li { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; font: 600 1rem/1.35 var(--label); }
+.co-items li small { display: block; font: 400 0.875rem/1.4 var(--text); color: var(--soft); }
+.co-pic { display: grid; place-items: center; height: 60px; background: var(--petal); border-radius: 3px; overflow: hidden; color: var(--cherry); }
+.co-pic .piece { width: 46px; height: 52px; }
+.co-price { text-align: right; font-variant-numeric: tabular-nums; }
+.co-price s { margin-right: 6px; font-size: 0.875rem; }
+@media (min-width: 900px) { .co-in:has(.co-form) { grid-template-columns: 1.15fr 1fr; gap: 64px; max-width: 1080px; padding-top: 40px; } .co-items { align-content: start; } .co-items ul { border-top: 0; padding-top: 0; } }
+.sure { width: min(420px, calc(100% - 32px)); padding: 26px 22px 14px; border: 0; border-radius: 10px; color: var(--deep); }
+.sure[open] { display: grid; gap: 12px; }
+.sure::backdrop { background: #2e071599; }
+.sure h2 { font-size: 1.625rem; }
+.sure address { padding: 10px 14px; background: var(--petal); border-radius: var(--r); font-style: normal; font-weight: 600; }
+.sure .link { padding: 10px; }
+
+/* free shipping pop-up: a sheet at the foot of a phone, a card on a wider screen */
 .signup { width: 100%; max-width: none; margin: auto 0 0; padding: 0; border: 0; border-radius: 10px 10px 0 0; background: #fff; color: var(--deep); animation: rise 0.25s ease-out; }
 .signup::backdrop { background: #2e071599; }
 .signup > div { position: relative; padding: 30px 24px calc(18px + env(safe-area-inset-bottom)); text-align: center; }

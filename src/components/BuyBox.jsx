@@ -4,7 +4,7 @@ import { trackAddToCart } from "@/lib/pixel";
 import PieceArt from "@/art/PieceArt";
 import Swatches from "@/components/Swatches";
 import { Check } from "@/components/Icons";
-import { COLOURS, DELIVERY, REVIEWS, SETS, TRIMMER, addOns, arrival, cartId, cartVariant, matching, money, piecePrice, setById } from "@/data/trimmer";
+import { COLOURS, DELIVERY, REVIEWS, SETS, TRIMMER, addOns, cartId, cartVariant, matching, money, piecePrice, setById } from "@/data/trimmer";
 
 /** What the shopper has picked: a set, a color for every piece in it, and any extras. */
 export function useSelection(first) {
@@ -177,7 +177,7 @@ export default function BuyBox({ pick, onColour, buttonRef }) {
       <AddOns {...pick} />
       {addOns.length > 0 && <p className="see-extras"><a href="#extras">See the {addOns.map((p) => p.short.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " and $1")} up close</a></p>}
       <ul className="promise" id="promise">
-        <li><strong>Free shipping</strong> to {DELIVERY.where}. A US order placed today should arrive {arrival()}. {DELIVERY.faster}</li>
+        <li><strong>Free shipping</strong> to {DELIVERY.where}. {DELIVERY.faster}</li>
         <li><strong>30 days to change your mind.</strong> We refund you, and you don't post anything back.</li>
       </ul>
     </div>

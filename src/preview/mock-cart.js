@@ -66,6 +66,7 @@ export async function addToCart(items) {
 export async function removeFromCart(id) { await wait(); lines = lines.filter((l) => l.id !== id); return cart(); }
 export async function updateCartItemQuantity(id, qty) { await wait(); lines.find((l) => l.id === id).qty = qty; return cart(); }
 export async function checkout() { window.dispatchEvent(new Event("preview-checkout")); return null; }
+export async function saveDetails() { await wait(); }
 export async function warmCheckout() {}
 export async function warmVisitorToken() {}
 export const takeWarmCheckout = () => null;

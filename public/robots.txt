@@ -1,4 +1,5 @@
 User-agent: *
 Disallow: /new
 Disallow: /thank-you
+Disallow: /checkout
 Sitemap: https://pointnemo.store/sitemap.xml

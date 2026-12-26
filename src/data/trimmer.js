@@ -215,21 +215,13 @@ export const pieceByCartId = (id) => [TRIMMER, PROTECTION, ...PIECES].find((p) =
 export const colourByVariant = (p, variant) => (variant ? p?.colours.find((c) => cartVariant(c) === variant) : undefined);
 export const money = (n) => `$${Number(n).toFixed(2)}`;
 
-// Transit times are the supplier's for US addresses; every order also takes 1 to 3 days to pack.
+// No delivery times here: they can change, and checkout shows the current ones for each option.
 export const DELIVERY = {
-  // The only countries checkout has a delivery option for.
+  // The only countries checkout has a delivery option for. The address form has the same five.
   where: "the US, UK, Canada, Australia and New Zealand",
-  pack: "1 to 3 days",
-  standard: { price: "Free", transit: "7 to 15 days", total: "8 to 18 days" },
-  // Priced by country in Wix. No rate or number of days here until each country's is confirmed.
+  // Priced by country in Wix. No rate here until each country's is confirmed.
   faster: "Faster shipping to the US and UK costs extra and shows at checkout.",
 };
-
-/** Arrival window for an order placed today, standard shipping to a US address. */
-export function arrival(now = new Date()) {
-  const day = (n) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  return `${day(8)} to ${day(18)}`;
-}
 
 export const STEPS = [
   { title: "Open it and lay hair in", body: "Start with clean, dry, brushed hair. Lay a thin, flat section across the guide plate." },
@@ -284,7 +276,7 @@ export const FAQS = [
   },
   {
     q: "When will it arrive?",
-    a: `Orders take ${DELIVERY.pack} to pack. Free standard shipping then takes ${DELIVERY.standard.transit} to a US address, so plan on ${DELIVERY.standard.total} in all. ${DELIVERY.faster} You get a tracking link by email.`,
+    a: "Checkout shows the delivery time for each shipping option before you pay. Once your parcel is on its way, you get a tracking link by email.",
   },
   {
     q: "What if I don't like it?",
