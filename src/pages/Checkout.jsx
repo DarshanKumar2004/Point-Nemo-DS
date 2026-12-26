@@ -68,7 +68,7 @@ function Items({ cart, lines, summary }) {
 }
 
 export default function Checkout() {
-  const { cart, ready, summary, setIsOpen, pay, checkingOut, loading, error, clearError } = useCart();
+  const { cart, ready, summary, setIsOpen, pay, removeItem, checkingOut, loading, error, clearError } = useCart();
   const lines = cart?.lineItems ?? [];
   const [form, setForm] = useState(null);
   const [checking, setChecking] = useState(false);
@@ -83,7 +83,10 @@ export default function Checkout() {
   const busy = checking || Boolean(checkingOut) || loading;
   const total = cartMoney(summary?.priceSummary?.subtotal ?? cart?.subtotal, cart);
   const cartKey = lines.map((l) => `${l.id}:${l.quantityInfo?.confirmedQuantity}`).join("|");
-  const blocked = lines.some((l) => l.status && l.status !== "IN_STOCK");
+  // Protection is sold for US addresses only (see PROTECTION).
+  const misfit = f.country !== "US" && lines.find((l) => pieceByCartId(productOf(l)) === PROTECTION);
+  const gone = lines.some((l) => l.status && l.status !== "IN_STOCK");
+  const blocked = gone || Boolean(misfit);
 
   useEffect(() => { document.title = "Checkout | Point Nemo"; }, []);
   useEffect(() => { if (cartKey) warmCheckout(); }, [cartKey]);
@@ -158,7 +161,8 @@ export default function Checkout() {
               <Field half label={country.post} required pattern={country.pattern} title={country.hint} inputMode={country.digits ? "numeric" : "text"} autoComplete="postal-code" {...bind("post")} />
               <label className="grow"><span>Phone <small>optional</small></span><input type="tel" maxLength={25} autoComplete="tel" {...bind("phone")} /></label>
               {error && <p role="alert" className="warn full">{error}</p>}
-              {blocked && <p role="alert" className="warn full">Something in your cart is no longer available. Edit your cart to go on.</p>}
+              {misfit && <p role="alert" className="warn full">Shipping protection is only for US addresses. <button type="button" className="link" disabled={busy} onClick={() => removeItem(misfit.id)}>Take it out</button></p>}
+              {gone && <p role="alert" className="warn full">Something in your cart is no longer available. Edit your cart to go on.</p>}
               <button type="submit" className="btn full" disabled={busy || blocked}>{button}</button>
               <p className="fine full">Next you pick your shipping and pay. We check that the address is real first. <Link to="/policies/privacy">Privacy</Link></p>
             </form>
