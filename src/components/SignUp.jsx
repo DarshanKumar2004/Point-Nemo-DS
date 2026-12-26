@@ -14,7 +14,9 @@ const REST = 30 * 24 * 60 * 60 * 1000;
 /** "joined" for good, or the time of the last "no". */
 const recall = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 const remember = (v) => { try { localStorage.setItem(KEY, v); } catch { /* ignore */ } };
-const resting = () => { const v = recall(); return v === "joined" || Date.now() - Number(v || 0) < REST; };
+/** `?signup=show` brings it up again after a "no", for checks. */
+const asked = () => new URLSearchParams(window.location.search).get("signup") === "show";
+const resting = () => { const v = recall(); return !asked() && (v === "joined" || Date.now() - Number(v || 0) < REST); };
 
 export default function SignUp() {
   const { pathname } = useLocation();
