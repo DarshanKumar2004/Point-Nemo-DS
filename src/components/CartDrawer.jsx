@@ -2,26 +2,14 @@
 // so what is shown here is what checkout charges. Shipping and tax are settled at checkout.
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
-import { warmCheckout } from "@/rest/wix-store-cart";
 import { Link } from "react-router-dom";
 import { Close, Lock, Shield } from "@/components/Icons";
 import TrimmerArt from "@/art/TrimmerArt";
 import PieceArt from "@/art/PieceArt";
-import Swatches from "@/components/Swatches";
-import { COLOURS, DELIVERY, PROTECTION, REGULAR, SETS, TRIMMER, cartId, cartVariant, colourByVariant, matching, money, offersProtection, pieceByCartId, piecePrice, roomFor, trimmersPrice } from "@/data/trimmer";
-
-const currencyOf = (cart) => cart?.customerInfo?.currencyCode ?? cart?.businessInfo?.currencyCode ?? "USD";
-function cartMoney(m, cart) {
-  const value = m?.convertedAmount ?? m?.amount;
-  return value == null ? "" : new Intl.NumberFormat("en-US", { style: "currency", currency: currencyOf(cart) }).format(Number(value));
-}
+import { DELIVERY, PROTECTION, SETS, TRIMMER, addOns, cartId, cartVariant, colourByVariant, matching, money, offersProtection, pieceByCartId, piecePrice, roomFor } from "@/data/trimmer";
+import { amount, cartMoney, currencyOf, isTrimmer, productOf, qtyOf, regular, saved, worth } from "@/lib/cart-lines";
 
 const optionText = (d) => d.plainText?.original || d.colorInfo?.original;
-const amount = (m) => Number(m?.convertedAmount ?? m?.amount ?? 0);
-/** How many of a piece a line is. Four clips are one. */
-const qtyOf = (l) => (l.quantityInfo?.confirmedQuantity ?? 0) / (pieceByCartId(productOf(l))?.units ?? 1);
-const productOf = (l) => l.source?.catalogReference?.catalogItemId;
-const isTrimmer = (l) => productOf(l) === TRIMMER.wixId;
 
 /** How many of a piece, or of "trimmer", some lines hold. `planned` is { line id: quantity } about to change. */
 const countIn = (lines, planned = {}) => (id) => lines
@@ -41,17 +29,6 @@ function excess(lines, planned = {}) {
     return qty > room ? [{ line, room }] : [];
   });
 }
-
-// What a line costs one at a time at the regular price. Only for carts in dollars, since those are
-// the only prices we know ourselves.
-const regular = (l, cart) => {
-  const piece = pieceByCartId(productOf(l));
-  if (!piece || currencyOf(cart) !== "USD") return amount(l.pricing?.totalPrice);
-  return (isTrimmer(l) ? REGULAR : Number(piece.price)) * qtyOf(l);
-};
-// What a line counts for in "you save": nothing for a piece we only sell inside a set.
-const worth = (l, cart) => (currencyOf(cart) === "USD" && pieceByCartId(productOf(l))?.setOnly ? 0 : Math.max(regular(l, cart), amount(l.pricing?.totalPrice)));
-const saved = (l, cart) => Math.max(0, Math.round((regular(l, cart) - amount(l.pricing?.totalPrice)) * 100) / 100);
 
 function Line({ item, cart, inSet, loading, updateQuantity, removeItem }) {
   const piece = pieceByCartId(productOf(item));
@@ -94,55 +71,36 @@ function Line({ item, cart, inSet, loading, updateQuantity, removeItem }) {
 }
 
 /**
- * The next set up from what is in the cart: whatever it still lacks for The Duo, then for The Full
- * Ritual. Each piece comes in a color that goes with the trimmer in the cart, and the shopper can
- * change it here. Nothing is added until they press the button, and "No thanks" puts the offer away
- * for this visit.
+ * One small row with one button. Beside one trimmer it offers the case; beside two or more, whatever
+ * is still missing from The Full Ritual. Each piece comes in the color that goes with the trimmer.
+ * Nothing is added until the shopper presses the button.
  */
-function StepUp({ cart, lines, loading, addToCart }) {
-  const [declined, setDeclined] = useState([]);
-  const [own, setOwn] = useState({});
+function QuickAdd({ cart, lines, loading, addToCart }) {
   const mine = lines.filter(isTrimmer);
   const count = mine.reduce((n, l) => n + qtyOf(l), 0);
+  const full = SETS.at(-1);
   // The prices below are in dollars, so the offer is only made on a cart in dollars.
   if (!count || currencyOf(cart) !== "USD") return null;
 
-  const trimmerColour = colourByVariant(TRIMMER, mine[0].source.catalogReference.options?.variantId)?.id ?? COLOURS[0]?.id;
-  const lacking = (set) => [
-    ...(count < set.trimmers ? [{ ...TRIMMER, id: "second", label: "Trimmer 2", colours: COLOURS, first: trimmerColour }] : []),
-    ...set.items.filter((p) => !lines.some((l) => productOf(l) === cartId(p))).map((p) => ({ ...p, label: p.short, first: matching(p, trimmerColour) })),
-  ];
-  // With one trimmer the next set is always The Duo. A set that lacks only clips or a scrunchie isn't
-  // offered, since that would be selling those by themselves.
-  const next = SETS.find((s) => s.trimmers > 1 && lacking(s).some((p) => !p.setOnly));
-  if (!next || declined.includes(next.id)) return null;
+  const up = count >= full.trimmers && full.trimmers > 1;
+  const pieces = (up ? full.items : addOns.filter((p) => !p.setOnly)).filter((p) => !lines.some((l) => productOf(l) === cartId(p)));
+  // Clips or a scrunchie alone aren't offered, since that would be selling them by themselves.
+  const lead = pieces.find((p) => !p.setOnly);
+  if (!lead) return null;
 
-  const pieces = lacking(next);
-  // The second trimmer can also lower a piece that is already in the cart.
-  const then = Math.max(count, next.trimmers);
-  const more = trimmersPrice(then) - trimmersPrice(count)
-    + pieces.reduce((n, p) => n + (p.id === "second" ? 0 : piecePrice(p, then)), 0)
-    + lines.reduce((n, l) => {
-      const p = isTrimmer(l) ? null : pieceByCartId(productOf(l));
-      return p ? n + qtyOf(l) * (piecePrice(p, then) - piecePrice(p, count)) : n;
-    }, 0);
-  const names = pieces.map((p) => (p.id === "second" ? "a second trimmer" : /^\d/.test(p.name) ? p.name : `a ${p.name.toLowerCase()}`));
-  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
-  const colour = (p) => own[p.id] ?? p.first;
-  const add = () => addToCart(pieces.map((p) => ({ product: cartId(p), variant: cartVariant(p.colours.find((c) => c.id === colour(p))), quantity: p.units ?? 1 })));
+  const trimmerColour = colourByVariant(TRIMMER, mine[0].source.catalogReference.options?.variantId)?.id;
+  const colour = (p) => p.colours.find((c) => c.id === matching(p, trimmerColour));
+  const more = pieces.reduce((n, p) => n + piecePrice(p, count), 0);
+  const names = pieces.map((p) => (/^\d/.test(p.name) ? p.name : `a ${p.colours.length > 1 ? `${colour(p).name.toLowerCase()} ` : ""}${p.short.toLowerCase()}`));
+  const add = () => addToCart(pieces.map((p) => ({ product: cartId(p), variant: cartVariant(colour(p)), quantity: p.units })));
   return (
-    <div className="stepup">
-      <p><strong>Make it {next.name} for {money(more)} more</strong><span>Adds {list}.</span></p>
-      <ul className="stepup-pics" aria-hidden="true">
-        {pieces.map((p) => <li key={p.id}><PieceArt kind={p.id === "second" ? "trimmer" : p.id} colour={colour(p)} /></li>)}
-      </ul>
-      {pieces.filter((p) => p.colours.length > 1).map((p) => (
-        <Swatches key={p.id} name={`up-${p.id}`} label={p.label} options={p.colours} value={colour(p)} onPick={(id) => setOwn((o) => ({ ...o, [p.id]: id }))} />
-      ))}
-      <div className="stepup-go">
-        <button type="button" className="btn btn-line" disabled={loading} onClick={add}>{pieces.length > 1 ? "Add them" : "Add it"}</button>
-        <button type="button" className="link" onClick={() => setDeclined((d) => [...d, next.id])}>No thanks</button>
-      </div>
+    <div className="quick">
+      <PieceArt kind={lead.id} />
+      <p>
+        <strong>{up ? `${full.name}, ${money(more)} more` : `${lead.name}, ${money(more)}`}</strong>
+        <span>{up ? `Adds ${names.join(", ").replace(/, ([^,]*)$/, " and $1")}` : lead.line}</span>
+      </p>
+      <button type="button" className="btn btn-line" disabled={loading} onClick={add}>{up ? "Upgrade" : "Add"}</button>
     </div>
   );
 }
@@ -177,12 +135,12 @@ export default function CartDrawer() {
   const total = summary?.priceSummary?.subtotal ?? cart?.subtotal;
   // Its price is in dollars, so it is only offered on a cart in dollars. Once it's in, it is a line like any other.
   const offer = !blocked && offersProtection() && currencyOf(cart) === "USD" && lines.some(isTrimmer) && !lines.some((l) => productOf(l) === cartId(PROTECTION));
-  const label = (how, text) => (checkingOut === how ? "Opening secure checkout…" : loading && !checkingOut ? "Updating…" : text);
+  const label = (how, text) => (checkingOut === how ? "Opening checkout…" : loading && !checkingOut ? "Updating…" : text);
 
   // Sits under the button, or with the lines when two buttons already fill a small phone.
   const terms = (
     <p className="fine cart-terms">
-      Free shipping to {DELIVERY.where}, about {DELIVERY.standard.total} in the US. Faster shipping costs extra. That and tax are added at checkout. 30-day money-back guarantee.
+      Free shipping to {DELIVERY.where}. Faster shipping costs extra. That and tax are added at checkout. 30-day money-back guarantee.
     </p>
   );
 
@@ -234,7 +192,7 @@ export default function CartDrawer() {
               <ul>
                 {lines.map((item) => <Line key={item.id} {...{ item, cart, loading, updateQuantity: change, removeItem: (l) => change(l, 0), inSet: inSet?.items.includes(pieceByCartId(productOf(item))) ? inSet : null }} />)}
               </ul>
-              <StepUp {...{ cart, lines, loading, addToCart: (items) => { setGone(""); return addToCart(items); } }} />
+              <QuickAdd {...{ cart, lines, loading, addToCart: (items) => { setGone(""); return addToCart(items); } }} />
               {offer && terms}
             </div>
             <footer>
@@ -252,13 +210,13 @@ export default function CartDrawer() {
                   <button type="button" className="btn wide" disabled={loading} onClick={() => checkoutWith({ product: cartId(PROTECTION) })}>
                     {label("with", <><Lock /> Check out with protection, {money(amount(total) + Number(PROTECTION.price))}</>)}
                   </button>
-                  <button type="button" className="btn btn-line wide" disabled={loading} onClick={() => checkout()} onPointerEnter={() => warmCheckout()} onFocus={() => warmCheckout()}>
+                  <button type="button" className="btn btn-line wide" disabled={loading} onClick={() => checkout()}>
                     {label(true, <>Check out without it, {subtotal}</>)}
                   </button>
                 </div>
               ) : (
-                <button type="button" className="btn wide" disabled={loading || blocked} onClick={() => checkout()} onPointerEnter={() => warmCheckout()} onFocus={() => warmCheckout()}>
-                  {checkingOut ? "Opening secure checkout…" : loading ? "Updating…" : <><Lock /> Check out</>}
+                <button type="button" className="btn wide" disabled={loading || blocked} onClick={() => checkout()}>
+                  {checkingOut ? "Opening checkout…" : loading ? "Updating…" : <><Lock /> Check out</>}
                 </button>
               )}
               {!offer && terms}

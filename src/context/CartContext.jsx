@@ -1,6 +1,7 @@
 // Cart state — mirrors the Wix SERVER cart (never a local copy). Wrap the app in <CartProvider>;
 // every component reads useCart(). Data wiring is correct as-is — do not restyle or re-derive it.
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   getCurrentCart,
   estimateCurrentCart,
@@ -8,17 +9,23 @@ import {
   removeFromCart as apiRemove,
   updateCartItemQuantity as apiQty,
   checkout as apiCheckout,
-  warmCheckout,
+  saveDetails,
   takeWarmCheckout,
   clearWarmCheckout,
 } from "@/rest/wix-store-cart";
 import { trackInitiateCheckout, rememberCheckout } from "@/lib/pixel";
 
 const CartContext = createContext(null);
-const REOPEN_KEY = "pn_reopen_cart";
+
+const CHECKOUT_PATH = "/checkout";
+// The details page is live at its address first, and the cart leads to it once it has been tried there.
+const LINKED = new URLSearchParams(window.location.search).get("details") === "1";
 
 export function CartProvider({ children }) {
+  const go = useNavigate();
   const [cart, setCartState] = useState(null);
+  // False until the first answer about the cart, so a page can tell "empty" from "not known yet".
+  const [ready, setReady] = useState(false);
   // The calculated summary (after-discount subtotal, cart-level discount) — from the estimate, never
   // summed in the client. Refreshed with every cart change; null while unknown or when the estimate
   // fails, in which case surfaces fall back to cart.subtotal.
@@ -29,9 +36,9 @@ export function CartProvider({ children }) {
   // whose status isn't IN_STOCK. Hold the message so the drawer can show it; without
   // this the rejection is unhandled and the shopper sees the spinner stop with nothing said.
   const [error, setError] = useState(null);
-  // Checkout opens on Wix, which takes a few seconds. The redirect URL is prepared as soon as the
-  // drawer opens (it has no side effects: the cart id IS the checkout id), so tapping the button
-  // navigates straight away instead of waiting on an API round trip first.
+  // Paying happens on Wix, which takes a few seconds to open. Its URL is prepared while the shopper
+  // fills in our own details page (it has no side effects: the cart id IS the checkout id), so the
+  // button there navigates straight away instead of waiting on an API round trip first.
   const [checkingOut, setCheckingOut] = useState(false);
 
   // Every cart write goes through here so the summary always describes the cart on screen.
@@ -40,7 +47,7 @@ export function CartProvider({ children }) {
     if (!next?.lineItems?.length) { setSummary(null); return; }
     estimateCurrentCart().then((s) => setSummary(s)).catch(() => setSummary(null));
   }, []);
-  const refreshCart = useCallback(async () => setCart(await getCurrentCart()), [setCart]);
+  const refreshCart = useCallback(async () => { setCart(await getCurrentCart()); setReady(true); }, [setCart]);
   // Coming back from checkout's "Edit" link (?cart=open): open the drawer, then tidy the address bar.
   useEffect(() => {
     try {
@@ -50,12 +57,6 @@ export function CartProvider({ children }) {
         url.searchParams.delete("cart");
         window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
       }
-      // Coming back from checkout with the browser's back button: most phone browsers (and the
-      // Facebook/Instagram in-app browser) reload the page instead of restoring it, which closed the
-      // cart. Reopen it once if the shopper left for checkout in the last hour.
-      const left = Number(sessionStorage.getItem(REOPEN_KEY) || 0);
-      sessionStorage.removeItem(REOPEN_KEY);
-      if (left && Date.now() - left < 60 * 60 * 1000) setIsOpen(true);
     } catch {
       /* ignore */
     }
@@ -69,14 +70,6 @@ export function CartProvider({ children }) {
   }, [refreshCart]);
 
   const itemCount = (cart?.lineItems ?? []).reduce((n, li) => n + (li.quantityInfo?.confirmedQuantity || 0), 0);
-  const cartKey = (cart?.lineItems ?? []).map((li) => `${li.id}:${li.quantityInfo?.confirmedQuantity}`).join("|");
-
-  // Warm the checkout handoff while the shopper is still deciding. One request at a time, and only
-  // for a cart that has something in it (see warmCheckout in wix-store-cart).
-  useEffect(() => {
-    if (!isOpen || !cartKey) return;
-    warmCheckout();
-  }, [isOpen, cartKey]);
 
   // Every mutation runs through here so a rejection always lands somewhere visible. `run` keeps the
   // cart untouched on failure — the server stays the source of truth — and re-reads it for anything
@@ -114,36 +107,18 @@ export function CartProvider({ children }) {
     setCart(await apiQty(lineItemId, qty));
     clearWarmCheckout();
   });
-  // `how` marks the button that was pressed, so only that one says it is opening.
-  const checkout = async (how = true) => {
-    setCheckingOut(how);
-    const res = await run(async () => {
-      const value = Number(summary?.priceSummary?.subtotal?.amount ?? cart?.subtotal?.amount) || undefined;
-      trackInitiateCheckout(value);
-      rememberCheckout(value, itemCount);
-      const leave = (url) => {
-        try {
-          sessionStorage.setItem(REOPEN_KEY, String(Date.now()));
-        } catch {
-          /* ignore */
-        }
-        window.location.assign(url);
-        return true;
-      };
-      // A warmed URL for exactly this cart (< 4 min old) hands over with no further awaiting.
-      const warm = takeWarmCheckout(cart);
-      if (warm) return leave(warm);
-      const url = await apiCheckout();
-      // Only the preview's stand-in cart returns no address: it opens its own checkout picture.
-      if (!url) return null;
-      return leave(url);
-    }, { reread: true });
-    // Leaving for Wix: keep "Opening secure checkout…" on screen. Reset only if it failed, or if the
-    // shopper comes back to this page (back button restores it from the cache).
-    if (res === null) setCheckingOut(false);
+  /** From the cart to our own details page. */
+  const checkout = () => {
+    const value = Number(summary?.priceSummary?.subtotal?.amount ?? cart?.subtotal?.amount) || undefined;
+    // Once per checkout, not again when the cart was only edited from the details page.
+    if (!window.location.pathname.endsWith(CHECKOUT_PATH)) trackInitiateCheckout(value);
+    rememberCheckout(value, itemCount);
+    if (!LINKED) { pay(); return; }
+    setIsOpen(false);
+    go(CHECKOUT_PATH);
   };
 
-  /** Put one more thing in the cart, then go straight to checkout with it. */
+  /** Put one more thing in the cart, then go straight on with it. */
   const checkoutWith = async (item) => {
     setCheckingOut("with");
     const added = await run(async () => {
@@ -151,8 +126,31 @@ export function CartProvider({ children }) {
       clearWarmCheckout();
       return true;
     });
-    if (added === null) { setCheckingOut(false); return; }
-    await checkout("with");
+    setCheckingOut(false);
+    if (added !== null) checkout();
+  };
+
+  /**
+   * From our details page to Wix, for the delivery method and payment. With `details` saved on the
+   * cart, Wix skips its own form. If they can't be saved, Wix simply asks for them, so an order is
+   * never held up. Without `details` (Apple Pay brings its own) it opens as it is.
+   */
+  const pay = async (details) => {
+    setCheckingOut(true);
+    const res = await run(async () => {
+      if (details) await saveDetails(details);
+      const value = Number(summary?.priceSummary?.subtotal?.amount ?? cart?.subtotal?.amount) || undefined;
+      rememberCheckout(value, itemCount);
+      // A warmed URL for exactly this cart (< 4 min old) hands over with no further awaiting.
+      const url = takeWarmCheckout(cart) ?? (await apiCheckout());
+      // Only the preview's stand-in cart returns no address: it opens its own checkout picture.
+      if (!url) return null;
+      window.location.assign(url);
+      return true;
+    }, { reread: true });
+    // Leaving for Wix: keep "Opening…" on screen. Reset only if it failed, or if the shopper comes
+    // back to this page (back button restores it from the cache).
+    if (res === null) setCheckingOut(false);
   };
 
   useEffect(() => {
@@ -162,7 +160,7 @@ export function CartProvider({ children }) {
   }, []);
 
   return (
-    <CartContext.Provider value={{ cart, summary, itemCount, isOpen, setIsOpen, loading, error, clearError: () => setError(null), addToCart, removeItem, updateQuantity, checkout, checkoutWith, checkingOut, refreshCart }}>
+    <CartContext.Provider value={{ cart, ready, summary, itemCount, isOpen, setIsOpen, loading, error, clearError: () => setError(null), addToCart, removeItem, updateQuantity, checkout, checkoutWith, pay, checkingOut, refreshCart }}>
       {children}
     </CartContext.Provider>
   );

@@ -89,6 +89,38 @@ export async function estimateCurrentCart() {
 }
 
 /**
+ * Put the shopper's contact and delivery details on their cart, so the hosted checkout opens at the
+ * delivery method instead of asking again. Never throws: whatever can't be saved, Wix asks for.
+ * The apartment goes on the street line, as Wix's own form does it, so it always reaches the label.
+ */
+export async function saveDetails({ email, firstName, lastName, phone, country, region, city, post, street, unit }) {
+  const save = (customerInfo) => wixApiRequest("/ecom/v2/carts/current", {
+    method: "PATCH",
+    body: {
+      cart: {
+        customerInfo,
+        deliveryInfo: {
+          address: {
+            country,
+            ...(region && { subdivision: `${country}-${region}` }),
+            city,
+            postalCode: post,
+            addressLine: unit ? `${street}, ${unit}` : street,
+          },
+        },
+      },
+    },
+  });
+  const who = { email, firstName, lastName };
+  try {
+    await save({ ...who, ...(phone && { phone }) });
+  } catch {
+    // Wix can refuse a phone number it can't read. It is optional, so carry on without it.
+    if (phone) await save(who).catch(() => {});
+  }
+}
+
+/**
  * Build the hosted checkout URL for a cart.
  * In Cart V2 the cart id IS the checkout id — there is no separate checkout-creation call; the
  * redirect session is created straight from the current cart's id.
@@ -113,7 +145,8 @@ async function createCheckoutUrl(cart) {
       // "Edit" on the checkout's order summary returns to our front page with the cart drawer open,
       // instead of Wix's own (unbranded) cart page.
       callbacks: {
-        postFlowUrl: window.location.href,
+        // The logo and "continue shopping" there lead back to where they were, or home from our details page.
+        postFlowUrl: /\/checkout\/?$/.test(window.location.pathname) ? `${window.location.origin}${import.meta.env.BASE_URL}` : window.location.href,
         thankYouPageUrl: `${window.location.origin}${import.meta.env.BASE_URL}thank-you`,
         cartPageUrl: `${window.location.origin}${import.meta.env.BASE_URL}?cart=open`,
       },

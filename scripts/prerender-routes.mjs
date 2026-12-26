@@ -35,10 +35,11 @@ const ROUTES = [
     title: 'Contact and order help | Point Nemo',
     description: 'Questions about an order, shipping or a return? Send Point Nemo a message and we reply within one business day.',
   },
-  { path: '/policies/shipping', title: 'Shipping | Point Nemo', description: 'Free tracked shipping on every Point Nemo order: delivery times and tracking.' },
+  { path: '/policies/shipping', title: 'Shipping | Point Nemo', description: 'Free tracked shipping on every Point Nemo order: costs, tracking and lost parcels.' },
   { path: '/policies/guarantee', title: '30-day money-back guarantee | Point Nemo', description: 'Not happy? Tell us within 30 days of delivery and we refund you. Nothing to post back.' },
   { path: '/policies/privacy', title: 'Privacy | Point Nemo', description: 'What Point Nemo collects, why, and how to ask for it to be deleted.' },
   { path: '/policies/terms', title: 'Terms of service | Point Nemo', description: 'The terms that apply to orders on pointnemo.store.' },
+  { path: '/checkout', title: 'Checkout | Point Nemo', noindex: true },
   { path: '/thank-you', title: 'Thank you | Point Nemo', noindex: true },
   // Old printer addresses open the front page, and stay out of search results.
   { path: '/ai-voice-sticker-printer', title: 'Point Nemo', noindex: true },
