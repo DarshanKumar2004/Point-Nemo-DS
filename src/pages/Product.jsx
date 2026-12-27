@@ -72,8 +72,9 @@ export default function Product() {
         <div className="film-in">
           <div className="film-words">
             <h2 id="film-title">See it up close</h2>
-            <p>The trimmer in hand, its clear chamber and all four colors.</p>
+            <p>The trimmer in use, its clear chamber and all four colors.</p>
             <p><Link to="/#how">See how to use it</Link></p>
+            <p className="fine">This film is made with AI, so details can differ from the real trimmer.</p>
           </div>
           <Film />
         </div>

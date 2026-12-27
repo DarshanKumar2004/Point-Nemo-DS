@@ -7,16 +7,16 @@ import chamber from "@/assets/chamber.webp";
 import openSide from "@/assets/open-side.webp";
 import clearHead from "@/assets/clear-head.webp";
 import usbC from "@/assets/usb-c.webp";
-import film from "@/assets/film.mp4";
+import filmDetails from "@/assets/film-details.mp4";
 import { setById } from "@/data/trimmer";
 import poster from "@/assets/film-poster.webp";
 import fallback from "@/assets/film-fallback.webp";
 
-// The film in its own section under the product. To swap it, replace src/assets/film.mp4 and
-// film-poster.webp, set the new width and height here, and remake film-fallback.webp, the moving picture
-// for phones that won't start a video by themselves:
-//   ffmpeg -i film.mp4 -vf "fps=9,scale=390:-2" -c:v libwebp_anim -q:v 40 -loop 0 film-fallback.webp
-export const FILM = { src: film, poster, fallback, width: 540, height: 960, alt: "A short silent film of the trimmer, its chamber and its four colors" };
+// The film in its own section under the product: its parts, played in order. The first is the clip of the
+// trimmer in use, kept in the store's Wix media library. The poster is that clip's first frame. The fallback
+// is a moving picture for phones that won't start a video by themselves.
+const GLIDE = "https://video.wixstatic.com/video/abe5f2_f609a34234894ed4a665ad9a20f50350/720p/mp4/file.mp4";
+export const FILM = { parts: [GLIDE, filmDetails], poster, fallback, width: 540, height: 960, alt: "A short silent film: a woman glides the trimmer down a section of her hair, then the clear chamber and the four colors" };
 
 // One picture of everything in The Full Ritual, for the gallery, the home page and the add-on details:
 // { src, label, alt, caption }. Null leaves it out of all three.
